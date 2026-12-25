@@ -55,7 +55,28 @@ Disable unused MCPs per layer to conserve credits.
 - Redux, Storybook, `math.js`, SPICE-style solvers.
 
 ## 7. Version Table
-Populated at Layer 0 scaffold time (verified via Context7).
+Populated at Layer 0 scaffold time (`package.json` / `pnpm-lock.yaml`).
 | Package | Version |
 |---|---|
-| (recorded at Layer 0) | |
+| `next` | `16.5.3` |
+| `react` / `react-dom` | `19.3.1` |
+| `typescript` | `5.9.3` |
+| `tailwindcss` / `@tailwindcss/postcss` | `4.3.5` |
+| `zustand` | `5.1.1` |
+| `zod` | `4.6.7` |
+| `@next/mdx` | `16.5.3` |
+| `@mdx-js/loader` / `@mdx-js/react` | `3.1.1` |
+| `@types/mdx` | `2.0.14` |
+| `remark-math` | `6.0.0` |
+| `rehype-katex` | `7.0.1` |
+| `katex` | `0.19.1` |
+| `clsx` | `2.1.1` |
+| `tailwind-merge` | `3.7.3` |
+| `class-variance-authority` | `0.7.1` |
+| `lucide-react` | `1.96.0` |
+| `eslint` / `eslint-config-next` | `9.39.5` / `16.5.3` |
+| `prettier` | `3.10.3` |
+| `vitest` / `@vitest/coverage-v8` | `5.1.2` |
+| `@playwright/test` | `1.66.1` |
+| `tsx` | `4.23.16` |
+| `node` / `pnpm` | `24.19.0` / `12.30.1` |

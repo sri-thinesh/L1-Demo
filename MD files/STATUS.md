@@ -13,7 +13,7 @@
 ## Layers
 | # | Layer | Status | Branch | PR | Report | Notes |
 |---|---|---|---|---|---|---|
-| 0 | Scaffold and tooling | not started | | | | MDX/KaTeX config + smoke E2E |
+| 0 | Scaffold and tooling | built (awaiting test) | `layer/0-scaffold` | | | MDX/KaTeX config + smoke E2E |
 | 1 | Engine core, gates & CMOS X-Ray | not started | | | | `>= 95%` coverage |
 | 2 | Blocks, scheduler, analysis & starter circuit | not started | | | | 15 golden vectors + 2,048 sweep |
 | 3 | Content schemas, device catalog & registry | not started | | | | `validate:content` active |
