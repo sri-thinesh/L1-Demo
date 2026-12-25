@@ -44,7 +44,7 @@ Every color below was verified programmatically against both `#F8F8F6`/`#FFFFFF`
 | What-If Diff Halo | `#A44E7E` (`4.98:1` / `5.29:1`) | `#E879F9` (`7.69:1` / `6.50:1` well) | Outer `4 px` soft halo stroke behind wire |
 | Causal Cone Dim | Non-causal dimmed to **`22%`** opacity | Non-causal dimmed to **`22%`** opacity | Causal nets stay `100%` opacity |
 
-> Yellow is prohibited on light backgrounds. Place small text glyphs inside light `well` surfaces (`#F0F0EC`) using `text-primary` (`#18181B`) so every text label comfortably exceeds `4.5:1`.
+> Yellow is prohibited on light backgrounds. Interactive `border-strong` controls sit strictly on `bg` or `surface` (never directly on `well`, where contrast is `2.86:1` light / `2.83:1` dark). Place small text glyphs inside light `well` surfaces (`#F0F0EC`) using `text-primary` (`#18181B`, never `sig-0`/`sig-x`/`sig-pulse` text which measure `4.22–4.40:1` on `well`).
 
 ## 4. Exact Geometry, Typography & Z-Index Specs
 - **Fonts (`next/font`)**: UI `Inter` (sans fallback); readouts, ticks, pin labels, probes `JetBrains Mono` or system monospace with `font-variant-numeric: tabular-nums`.

@@ -54,6 +54,7 @@ l1/
 - `src/lib/format.ts`: UI copy formatting (`formatFrequency`, `formatTickLabel`, `formatBitLabel`, `formatFlagReason`, `formatWarning`).
 
 ## 3. ESLint Import-Boundary Matrix
+Implemented via custom zero-dep path-resolving ESLint rule `l1/enforce-boundaries` in `eslint.config.mjs` (allow-lists block relative `./../`, deep `../../../../`, bare `src/`, and `node:*` escapes). `tsconfig.json` includes `dom` globally for UI files, so `eslint.config.mjs` is the authoritative enforcer of zero DOM/global usage in `src/engine/**`.
 | Source path | Allowed imports | Forbidden imports |
 |---|---|---|
 | `src/engine/**` | `src/engine/**` (and `vitest` in `*.test.ts`) | `react`, `next`, `zod`, `src/content/**`, `src/store/**`, `src/lib/**`, `src/components/**`, `src/app/**`, DOM globals |
@@ -142,6 +143,8 @@ interface CmosEvaluation {
 - `computeSettledDiff(prevSettled, nextSettled)`: returns `ReadonlySet<string>` of net IDs whose settled `BitVector` differs element-by-element.
 
 ## 5. Content Schemas & CI Validation (`src/content/schema.ts`, `scripts/validate-content.ts`)
+> **Zod v4 (`4.6.7`) API rules**: `z.record(keySchema, valueSchema)` requires **2 arguments** in TypeScript; read `err.issues` (not removed `err.errors`); avoid removed `errorMap` and deprecated `.flatten()`/`.format()`.
+
 `pnpm validate:content` runs from **Layer 3 onward** and fails the build if:
 1. Any `DeviceDef`, `CircuitDef`, or `WalkthroughDef` fails Zod parsing.
 2. Any slot references an unknown device ID, mismatched `direction`, or `width` outside `[minWidth, maxWidth]`.

@@ -12,7 +12,7 @@ Rule: add **no library** outside this table without explicit owner approval. Pin
 | Simulation engine | Pure TypeScript (zero React/DOM/Zod) | Event-driven 3-state logic (`0`/`1`/`'X'`), propagation ticks, CMOS evaluator |
 | Circuit & X-Ray rendering | Custom SVG | Resolution-independent System, Schematic, and CMOS X-Ray diagrams |
 | Pulses & Timing Strip | Canvas 2D | Animated signal pulse overlay and rolling digital logic-analyzer strip |
-| MDX & Equations | `@next/mdx`, `@types/mdx`, `remark-math`, `rehype-katex`, `katex` | Short walkthrough notes with clean Boolean/two's-complement math |
+| MDX & Equations | `@next/mdx`, `@types/mdx`, `remark-math`, `rehype-katex`, `katex` | Short walkthrough notes with clean Boolean/two's-complement math (keep `—` outside `$...$`; `rehype-katex` strips `throwOnError`) |
 | Schemas & CLI | Zod + typed TS configs + `tsx` | Runtime validation of URL state, `localStorage`, circuits, devices, walkthroughs |
 | Unit tests | Vitest + `@vitest/coverage-v8` | Exhaustive gate/CMOS tables, golden vectors, property sweeps, coverage |
 | End-to-end tests | Playwright | Interactive flows `F1`–`F16`, zoom, swaps, share URL, minimalism |
@@ -79,4 +79,5 @@ Populated at Layer 0 scaffold time (`package.json` / `pnpm-lock.yaml`).
 | `vitest` / `@vitest/coverage-v8` | `5.1.2` |
 | `@playwright/test` | `1.66.1` |
 | `tsx` | `4.23.16` |
-| `node` / `pnpm` | `24.19.0` / `12.30.1` |
+| `@types/node` / `@types/react` / `@types/react-dom` | `24.19.5` / `19.3.4` / `19.3.0` |
+| `node` / `pnpm` | `24.19.0` (CI Node `24`) / `12.30.1` (`packageManager`) |

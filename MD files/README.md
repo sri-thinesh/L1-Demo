@@ -25,18 +25,19 @@ pnpm e2e                # smoke in Layer 0; full suite from Layer 6 onward
 pnpm build
 ```
 
-## Docs (sole documentation root: `MD files/`)
-1. `MD files/PRD.md` — product requirements, audience, minimalism mandate, scope
-2. `MD files/TECH_STACK.md` — approved stack, MDX/KaTeX packages, MCP schedule
-3. `MD files/CIRCUITS.md` — bit ordering, `alu-4bit-datapath`, gate/CMOS truth tables, tick timeline, 15 golden vectors
-4. `MD files/DEVICES.md` — 16 I/O devices, compatibility rules, 7-seg bitmask table, probes & causal cone
-5. `MD files/WALKTHROUGHS.md` — `WT-01`–`WT-06` deterministic presets and step specs
-6. `MD files/ARCHITECTURE.md` — layout, ESLint boundary matrix, engine/store/URL/storage contracts, test IDs
-7. `MD files/DESIGN.md` — minimalism rules, WCAG-verified dual-mood tokens, geometry, Present mode
-8. `MD files/LAYERS.md` — Layers `0`–`13`, exact `Allowed paths`, acceptance criteria, review gates
-9. `MD files/TESTING.md` — independent verification rules, golden checks, `F1`–`F16`, performance budget
-10. `MD files/AGENTS.md` — hard rules for the coding agent (Antigravity)
-11. `MD files/STATUS.md` — current progress and upcoming gates
+## Docs (12 files — sole documentation root: `MD files/`)
+1. `MD files/README.md` — overview, commands, and reading order
+2. `MD files/PRD.md` — product requirements, audience, minimalism mandate, scope
+3. `MD files/TECH_STACK.md` — approved stack, MDX/KaTeX packages, MCP schedule
+4. `MD files/CIRCUITS.md` — bit ordering, `alu-4bit-datapath`, gate/CMOS truth tables, tick timeline, 15 golden vectors
+5. `MD files/DEVICES.md` — 16 I/O devices, compatibility rules, 7-seg bitmask table, probes & causal cone
+6. `MD files/WALKTHROUGHS.md` — `WT-01`–`WT-06` deterministic presets and step specs
+7. `MD files/ARCHITECTURE.md` — layout, ESLint boundary matrix, engine/store/URL/storage contracts, test IDs
+8. `MD files/DESIGN.md` — minimalism rules, WCAG-verified dual-mood tokens, geometry, Present mode
+9. `MD files/LAYERS.md` — Layers `0`–`13`, exact `Allowed paths`, acceptance criteria, review gates
+10. `MD files/TESTING.md` — independent verification rules, golden checks, `F1`–`F16`, performance budget
+11. `MD files/AGENTS.md` — hard rules for the coding agent (Antigravity)
+12. `MD files/STATUS.md` — current progress and upcoming gates
 
 ## Workflow
 The coding agent (Antigravity) builds one layer per branch and PR. The testing agent (Gemini) independently verifies each layer and writes `reports/layer-<n>-report.md`. The next layer starts only after a `PASS` and owner confirmation.

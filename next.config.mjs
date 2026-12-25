@@ -8,7 +8,8 @@ const nextConfig = {
 const withMDX = createMDX({
   options: {
     remarkPlugins: ['remark-math'],
-    rehypePlugins: [['rehype-katex', { strict: true, throwOnError: true }]],
+    // Note: rehype-katex omits throwOnError and always catches/retries internally.
+    rehypePlugins: [['rehype-katex', { strict: true }]],
   },
 });
 

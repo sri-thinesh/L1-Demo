@@ -13,20 +13,31 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
       - run: pnpm lint
-      - name: Verify ESLint engine import boundary
+      - name: Verify ESLint import and global boundaries
         run: |
-          if echo "import React from 'react';" | pnpm exec eslint --stdin --stdin-filename src/engine/core/_probe.ts; then
-            echo "Expected ESLint to reject React import in src/engine"
-            exit 1
-          fi
+          check_reject() {
+            file="$1"
+            code="$2"
+            if printf '%s\n' "$code" | pnpm exec eslint --stdin --stdin-filename "$file"; then
+              echo "Expected ESLint to reject '$code' in $file"
+              exit 1
+            fi
+          }
+          check_reject "src/engine/core/_probe.ts" "import React from 'react';"
+          check_reject "src/engine/core/_probe.ts" "import { x } from './../../content/registry'; void x;"
+          check_reject "src/engine/core/_probe.ts" "import fs from 'node:fs'; void fs;"
+          check_reject "src/engine/core/_probe.ts" "void globalThis.window;"
+          check_reject "src/app/circuits/[id]/_probe.tsx" "import { x } from './../../../engine/core/logic3'; void x;"
+          check_reject "src/store/_probe.ts" "import { z } from 'zod'; void z;"
+          check_reject "src/lib/_probe.ts" "import { create } from 'zustand'; void create;"
       - run: pnpm typecheck
-      # Layer 3+: replace with real pnpm validate:content enforcement (already in package.json)
-      - run: pnpm validate:content
-      # Layer 1+: remove --passWithNoTests once unit tests exist
+      # Layer 3+: activate pnpm validate:content here once scripts/validate-content.ts exists
+      # Layer 1+: remove --passWithNoTests and run pnpm test:coverage once unit tests exist
       - run: pnpm exec vitest run --passWithNoTests
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
