@@ -1,0 +1,37 @@
+# L1: Status
+
+**Current layer**: 0
+
+## Status Values
+`not started` · `building` · `built (awaiting test)` · `testing` · `failed` · `passed` · `done (owner confirmed)`
+
+## Ownership
+- **Builder (Antigravity)**: updates `built (awaiting test)`, branch, and PR link on its layer row only.
+- **Tester (Gemini)**: updates `passed` or `failed` and links `reports/layer-<n>-report.md`.
+- **Owner**: sets `done (owner confirmed)` and advances `Current layer`.
+
+## Layers
+| # | Layer | Status | Branch | PR | Report | Notes |
+|---|---|---|---|---|---|---|
+| 0 | Scaffold and tooling | not started | | | | MDX/KaTeX config + smoke E2E |
+| 1 | Engine core, gates & CMOS X-Ray | not started | | | | `>= 95%` coverage |
+| 2 | Blocks, scheduler, analysis & starter circuit | not started | | | | 15 golden vectors + 2,048 sweep |
+| 3 | Content schemas, device catalog & registry | not started | | | | `validate:content` active |
+| 4 | Design tokens & minimal UI primitives | not started | | | | Figma MCP |
+| 5 | State, URL, persistence & share | not started | | | | Full store schema frozen |
+| 6 | Vertical slice: System workspace & playback | not started | | | | **Owner review gate** + DevTools |
+| 7 | Schematic view & multi-level zoom | not started | | | | 5 sub-circuits |
+| 8 | CMOS Transistor X-Ray view | not started | | | | `NOT` default, 21 states |
+| 9 | Full I/O devices, probes, causal cone & diff | not started | | | | 16 devices total |
+| 10 | Timing strip (Canvas 2D) & walkthroughs | not started | | | | `WT-01`–`WT-06`, 64-tick cap |
+| 11 | Minimal Home & Present mode | not started | | | | `?present=1`, `Esc` |
+| 12 | Polish, minimalism & hardening | not started | | | | DevTools perf + a11y |
+| 13 | Release | not started | | | | Vercel + `v1.0.0` |
+
+## Documentation Set (12 Files in `MD files/`)
+`README.md`, `PRD.md`, `TECH_STACK.md`, `CIRCUITS.md`, `DEVICES.md`, `WALKTHROUGHS.md`, `ARCHITECTURE.md`, `DESIGN.md`, `LAYERS.md`, `TESTING.md`, `AGENTS.md`, `STATUS.md` — synced in Step `0.0` (`Breadboard → System`, website-only, QA audit patches applied).
+
+## Pending Owner Gates
+1. **Optional future releases**: Release 1 builds `alu-4bit-datapath` (website only). Decide after `v1.0.0` when to begin Release 1.5 (deep CMOS: 6T/24T/28T, sizing/RC, power, stick diagrams) and Release 2 (`cpu-4bit-harvard`).
+2. **Layer 6 review gate**: review live minimalism, pulse clarity, dual themes, and phone/desktop UX before Layer 7 begins.
+3. **Layer 13 release sign-off**: confirm production smoke E2E on Vercel before tagging `v1.0.0`.
