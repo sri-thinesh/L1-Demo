@@ -1,6 +1,6 @@
 # L1: Status
 
-**Current layer**: 1
+**Current layer**: 2
 
 ## Status Values
 `not started` · `building` · `built (awaiting test)` · `testing` · `failed` · `passed` · `done (owner confirmed)`
@@ -14,7 +14,7 @@
 | # | Layer | Status | Branch | PR | Report | Notes |
 |---|---|---|---|---|---|---|
 | 0 | Scaffold and tooling | done (owner confirmed) | `layer/0-scaffold` | [#1](https://github.com/sri-thinesh/L1-Demo/pull/1) | | Merged `a1f55d2`; CI green |
-| 1 | Engine core, gates & CMOS X-Ray | built (awaiting test) | `layer/1-engine-core` | [#2](https://github.com/sri-thinesh/L1-Demo/pull/2) | | `100%` coverage (`22` tests) |
+| 1 | Engine core, gates & CMOS X-Ray | done (owner confirmed) | `layer/1-engine-core` | [#2](https://github.com/sri-thinesh/L1-Demo/pull/2) | | Merged `30ed210`; `100%` coverage |
 | 2 | Blocks, scheduler, analysis & starter circuit | not started | | | | 15 golden vectors + 2,048 sweep |
 | 3 | Content schemas, device catalog & registry | not started | | | | `validate:content` active |
 | 4 | Design tokens & minimal UI primitives | not started | | | | Figma MCP |

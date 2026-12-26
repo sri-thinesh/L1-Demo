@@ -37,8 +37,7 @@ jobs:
           check_reject "src/lib/_probe.ts" "import { create } from 'zustand'; void create;"
       - run: pnpm typecheck
       # Layer 3+: activate pnpm validate:content here once scripts/validate-content.ts exists
-      # Layer 1+: remove --passWithNoTests and run pnpm test:coverage once unit tests exist
-      - run: pnpm exec vitest run --passWithNoTests
+      - run: pnpm test:coverage
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
