@@ -14,7 +14,7 @@ For the testing agent (Gemini). Antigravity builds; the testing agent independen
 |---|---|
 | `pnpm lint`, `pnpm typecheck`, `pnpm build` | Layer 0 onward |
 | `pnpm e2e` (`e2e/smoke.spec.ts` only) | Layer 0 onward |
-| `pnpm test` (Vitest) | Layer 1 onward |
+| `pnpm test` (Vitest) | Layer 1 onward (drop `--passWithNoTests` and run `pnpm test:coverage` in CI from Layer 1) |
 | `pnpm validate:content` | Layer 3 onward |
 | `pnpm e2e` (full suite) | Layer 6 onward |
 

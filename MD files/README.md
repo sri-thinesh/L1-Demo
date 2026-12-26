@@ -24,6 +24,7 @@ pnpm test               # active from Layer 1 onward
 pnpm e2e                # smoke in Layer 0; full suite from Layer 6 onward
 pnpm build
 ```
+*(Windows note: if `pnpm` is not on `PATH` or PowerShell blocks `.ps1` shims, run `corepack.cmd pnpm <cmd>`.)*
 
 ## Docs (12 files — sole documentation root: `MD files/`)
 1. `MD files/README.md` — overview, commands, and reading order
