@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+:root {
+  --bg: #f8f8f6;
+  --surface: #ffffff;
+  --well: #f0f0ec;
+  --border-subtle: #e2e2dd;
+  --border-strong: #888f99;
+  --text-primary: #18181b;
+  --text-muted: #5b616a;
+  --accent: #0072b2;
+  --warning: #b45309;
+  --error: #b91c1c;
+}
+
+[data-theme='dark'] {
+  --bg: #0e1116;
+  --surface: #161b22;
+  --well: #1c222b;
+  --border-subtle: #2a313c;
+  --border-strong: #5e6876;
+  --text-primary: #f1f3f5;
+  --text-muted: #9aa4b2;
+  --accent: #56b4e9;
+  --warning: #f59e0b;
+  --error: #f87171;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-well: var(--well);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-warning: var(--warning);
+  --color-error: var(--error);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+  }
+}

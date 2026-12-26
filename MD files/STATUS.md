@@ -13,7 +13,7 @@
 ## Layers
 | # | Layer | Status | Branch | PR | Report | Notes |
 |---|---|---|---|---|---|---|
-| 0 | Scaffold and tooling | not started | | | | MDX/KaTeX config + smoke E2E |
+| 0 | Scaffold and tooling | built (awaiting test) | `layer/0-scaffold` | [#1](https://github.com/sri-thinesh/L1-Demo/pull/1) | | Tier 1/2 fixes + CI check |
 | 1 | Engine core, gates & CMOS X-Ray | not started | | | | `>= 95%` coverage |
 | 2 | Blocks, scheduler, analysis & starter circuit | not started | | | | 15 golden vectors + 2,048 sweep |
 | 3 | Content schemas, device catalog & registry | not started | | | | `validate:content` active |

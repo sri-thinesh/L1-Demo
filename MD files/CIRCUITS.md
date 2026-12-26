@@ -22,12 +22,10 @@ Every engine module, circuit definition, URL param, UI readout, and test obeys t
 Every registered circuit defines:
 - **Metadata**: `id`, `name`, `tagline`, `level` (`'starter' | 'intermediate' | 'advanced'`), `bitWidth`, `learningGoals`.
 - **Nets**: `id`, `label`, `width` (`1..8`), `initialState` (`BitVector` of exact length `width`), `role` (`'input' | 'internal' | 'control' | 'clock' | 'reset' | 'flag' | 'output'`).
-- **Nodes**: `id`, `kind` (`'block' | 'gate' | 'register' | 'mux' | 'io-slot'`), `label`, `delayTicks` (integer `>= 1`, except pure bypass wiring `0`), `inputs` (net IDs), `outputs` (net IDs), optional `subCircuitId` (Level 2 zoom target), optional `cmosGateType` (`'NOT' | 'NAND2' | 'NOR2'`, Level 3 zoom target).
-- **Slots**: `id`, `direction` (`'input' | 'output'`), `width`, `netId`, `defaultDevice`, `allowedDevices` (IDs from `MD files/DEVICES.md` whose `direction` matches and `supportedWidths` contains `width`).
-- **Sub-circuits**: decomposed Level 2 graphs sharing the exact same net/node contract.
+- **Nodes**: `id`, `kind` (`'block' | 'gate' | 'register' | 'mux' | 'io-slot'`), `label`, `delayTicks` (integer `>= 0`: `0` for bypass/decode/wire nodes `sub-ctrl`, `flag-aliases`, `sub-xor-0..3`, `lu-shl-wire`, `lu-shr-wire`; `>= 1` for sequential/combinational stages), `inputs` (net IDs), `outputs` (net IDs), optional `causalInputs` (structural-only upstream edges walked by `computeCausalCone` without affecting scheduling), optional `subCircuitId` (Level 2 zoom target), optional `cmosGateType` (`'NOT' | 'NAND2' | 'NOR2'`, Level 3 zoom target). Engine bundles add `bitDependencies` for bit-precise causal-cone BFS (`flag-aliases`, `reg-flag`, etc.).
+- **Slots**: `id`, `direction` (`'input' | 'output'`), `width`, `netId`, `defaultDevice`, `allowedDevices` (IDs from `MD files/DEVICES.md` whose `direction` matches and `minWidth <= width <= maxWidth`).
+- **Sub-circuits**: decomposed Level 2 graphs sharing the exact same net/node contract, using `name` (display title) alongside `id`, `nets`, `nodes`, and `layout`.
 - **Layouts**: explicit coordinates for `system` (Level 1: `1200×680`, zero breadboard visuals) and `schematic` (Level 2: `1200×660`) views, plus `registerIds` and `defaultTimingChannels` (`<= 8`).
-- **Nodes** add optional `causalInputs` (structural-only upstream edges walked by `computeCausalCone` without affecting scheduling).
-- **Sub-circuits** use `name` (display title) alongside `id`, `nets`, `nodes`, and `layout`.
 - **Presets**: ordered `PresetDef[]` array (`{ id, label, inputs }`).
 
 ---
@@ -103,7 +101,7 @@ in-rst  RST       ──► (Async active-HIGH reset clears all regs to 0)      
 
 `out-res` and `out-res-bits` tap the same `RES_REG` net so learners see the identical processed value simultaneously as a hex digit and as four bit LEDs.
 
-### ALU operation table (`OP[2:0]`, exact hardware equations)
+### ALU operation table (`OP[2:0]`, exact gate-level equations)
 
 | `OP` (MSB→LSB) | Name | `ALU_OUT` expression | `FLAG_C_RAW` | `FLAG_V_RAW` |
 |---|---|---|---|---|
