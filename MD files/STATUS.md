@@ -18,7 +18,7 @@
 | 2 | Blocks, scheduler, analysis & starter circuit | done (owner confirmed) | `layer/2-engine-alu` | [#3](https://github.com/sri-thinesh/L1-Demo/pull/3) | | Merged `c2fa74a`; 14 files / 55 tests; 100% core & gates coverage |
 | 3 | Content schemas, device catalog & registry | done (owner confirmed) | `layer/3-content-registry` | [#4](https://github.com/sri-thinesh/L1-Demo/pull/4) | | Merged `f5d3a3a`; `validate:content` active; 17 files / 65 tests |
 | 4 | Design tokens & minimal UI primitives | done (owner confirmed) | `layer/4-design-tokens-ui` | [#5](https://github.com/sri-thinesh/L1-Demo/pull/5) | | Merged `ebb9454`; Figma MCP + WCAG contrast verified |
-| 5 | State, URL, persistence & share | not started | | | | Full store schema frozen |
+| 5 | State, URL, persistence & share | built (awaiting test) | `layer/5-state-url-storage` | | | Store frozen; 20 files / 76 tests |
 | 6 | Vertical slice: System workspace & playback | not started | | | | **Owner review gate** + DevTools |
 | 7 | Schematic view & multi-level zoom | not started | | | | 5 sub-circuits |
 | 8 | CMOS Transistor X-Ray view | not started | | | | `NOT` default, 21 states |
