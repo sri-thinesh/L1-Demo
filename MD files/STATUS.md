@@ -17,7 +17,7 @@
 | 1 | Engine core, gates & CMOS X-Ray | done (owner confirmed) | `layer/1-engine-core` | [#2](https://github.com/sri-thinesh/L1-Demo/pull/2) | | Merged `30ed210`; `100%` coverage |
 | 2 | Blocks, scheduler, analysis & starter circuit | done (owner confirmed) | `layer/2-engine-alu` | [#3](https://github.com/sri-thinesh/L1-Demo/pull/3) | | Merged `c2fa74a`; 14 files / 55 tests; 100% core & gates coverage |
 | 3 | Content schemas, device catalog & registry | done (owner confirmed) | `layer/3-content-registry` | [#4](https://github.com/sri-thinesh/L1-Demo/pull/4) | | Merged `f5d3a3a`; `validate:content` active; 17 files / 65 tests |
-| 4 | Design tokens & minimal UI primitives | not started | | | | Figma MCP |
+| 4 | Design tokens & minimal UI primitives | built (awaiting test) | `layer/4-design-tokens-ui` | | | Figma MCP + light/dark contrast & 44 px targets verified |
 | 5 | State, URL, persistence & share | not started | | | | Full store schema frozen |
 | 6 | Vertical slice: System workspace & playback | not started | | | | **Owner review gate** + DevTools |
 | 7 | Schematic view & multi-level zoom | not started | | | | 5 sub-circuits |
