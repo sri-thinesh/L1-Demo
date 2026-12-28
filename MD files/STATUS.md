@@ -19,7 +19,7 @@
 | 3 | Content schemas, device catalog & registry | done (owner confirmed) | `layer/3-content-registry` | [#4](https://github.com/sri-thinesh/L1-Demo/pull/4) | | Merged `f5d3a3a`; `validate:content` active; 17 files / 65 tests |
 | 4 | Design tokens & minimal UI primitives | done (owner confirmed) | `layer/4-design-tokens-ui` | [#5](https://github.com/sri-thinesh/L1-Demo/pull/5) | | Merged `ebb9454`; Figma MCP + WCAG contrast verified |
 | 5 | State, URL, persistence & share | built (awaiting test) | `layer/5-state-url-storage` | [#6](https://github.com/sri-thinesh/L1-Demo/pull/6) | | Store frozen; 20 files / 76 tests |
-| 6 | Vertical slice: System workspace & playback | not started | | | | **Owner review gate** + DevTools |
+| 6 | Vertical slice: System workspace & playback | built (awaiting test) | `layer/6-vertical-slice` | | | **Owner review gate**; 5/5 E2E, zero long tasks |
 | 7 | Schematic view & multi-level zoom | not started | | | | 5 sub-circuits |
 | 8 | CMOS Transistor X-Ray view | not started | | | | `NOT` default, 21 states |
 | 9 | Full I/O devices, probes, causal cone & diff | not started | | | | 16 devices total |
