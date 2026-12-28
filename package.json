@@ -18,7 +18,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "e2e": "playwright test",
-    "validate:content": "node -e \"console.log('validate:content activates in Layer 3')\""
+    "validate:content": "tsx scripts/validate-content.ts"
   },
   "dependencies": {
     "@mdx-js/loader": "3.1.1",

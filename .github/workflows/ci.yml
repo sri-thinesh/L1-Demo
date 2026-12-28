@@ -36,7 +36,7 @@ jobs:
           check_reject "src/store/_probe.ts" "import { z } from 'zod'; void z;"
           check_reject "src/lib/_probe.ts" "import { create } from 'zustand'; void create;"
       - run: pnpm typecheck
-      # Layer 3+: activate pnpm validate:content here once scripts/validate-content.ts exists
+      - run: pnpm validate:content
       - run: pnpm test:coverage
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
