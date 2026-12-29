@@ -5,6 +5,7 @@ import { Minus, Plus } from 'lucide-react';
 import {
   computeCausalCone,
   computeSettledDiff,
+  evaluateCmosGate,
   getCircuitEngine,
   toBinaryString,
 } from '@/content/registry';
@@ -12,6 +13,7 @@ import type { CircuitDef } from '@/content/registry';
 import { SlotOverlayItem } from '@/components/devices';
 import { Button } from '@/components/ui/Button';
 import { useWorkspaceStore } from '@/store/workspace-store';
+import { CmosXrayView } from './CmosXrayView';
 import { PulseOverlay } from './PulseOverlay';
 import { SchematicView } from './SchematicView';
 import { SystemView } from './SystemView';
@@ -29,6 +31,8 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
   const slotDevices = useWorkspaceStore((s) => s.slotDevices);
   const viewMode = useWorkspaceStore((s) => s.viewMode);
   const zoomPath = useWorkspaceStore((s) => s.zoomPath);
+  const xrayGate = useWorkspaceStore((s) => s.xrayGate);
+  const xrayInputs = useWorkspaceStore((s) => s.xrayInputs);
   const playback = useWorkspaceStore((s) => s.playback);
   const selectedCausalNet = useWorkspaceStore((s) => s.selectedCausalNet);
   const diffEnabled = useWorkspaceStore((s) => s.diffEnabled);
@@ -39,7 +43,8 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
   const toggleClockHalfEdge = useWorkspaceStore((s) => s.toggleClockHalfEdge);
   const setClockAutoRun = useWorkspaceStore((s) => s.setClockAutoRun);
   const zoomInto = useWorkspaceStore((s) => s.zoomInto);
-  const setViewMode = useWorkspaceStore((s) => s.setViewMode);
+  const setXrayGate = useWorkspaceStore((s) => s.setXrayGate);
+  const cycleXrayInput = useWorkspaceStore((s) => s.cycleXrayInput);
   const setSelectedCausalNet = useWorkspaceStore((s) => s.setSelectedCausalNet);
 
   const [zoomScale, setZoomScale] = React.useState(1);
@@ -74,6 +79,12 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
     return computeCausalCone(engine, netId, bitIndex);
   }, [circuit.id, selectedCausalNet]);
 
+  const xrayEvaluation = React.useMemo(() => {
+    const arity = xrayGate === 'NOT' ? 1 : 2;
+    const normalized = Array.from({ length: arity }, (_, i) => xrayInputs[i] ?? 0);
+    return evaluateCmosGate(xrayGate, normalized);
+  }, [xrayGate, xrayInputs]);
+
   const simSummary = React.useMemo(() => {
     const outputs: Record<string, string> = {};
     for (const netId of SUMMARY_NETS) {
@@ -97,6 +108,19 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
       changedNetsCount: changedNets.size,
       causalNet: selectedCausalNet,
       diffEnabled,
+      ...(viewMode === 'xray'
+        ? {
+            xray: {
+              gate: xrayEvaluation.gateType,
+              inputs: xrayEvaluation.inputs,
+              output: xrayEvaluation.output,
+              pullup: xrayEvaluation.pullupPath,
+              pulldown: xrayEvaluation.pulldownPath,
+              contention: xrayEvaluation.contention,
+              floating: xrayEvaluation.floating,
+            },
+          }
+        : {}),
     });
   }, [
     changedNets.size,
@@ -109,6 +133,7 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
     selectedCausalNet,
     snapshot,
     viewMode,
+    xrayEvaluation,
     zoomPath,
   ]);
 
@@ -196,17 +221,13 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 rounded-[12px] border border-border-subtle bg-surface px-6 py-5 text-center">
-          <p className="text-sm font-medium text-text-primary">
-            CMOS X-Ray · {zoomPath[0] ?? 'NOT'}
-          </p>
-          <p className="text-xs text-text-muted">
-            Switch-level transistor stack view ships in Layer 8.
-          </p>
-          <Button variant="default" onClick={() => setViewMode('schematic')}>
-            Back to Schematic
-          </Button>
-        </div>
+        <CmosXrayView
+          gateType={xrayGate}
+          inputs={xrayEvaluation.inputs}
+          evaluation={xrayEvaluation}
+          onSelectGate={setXrayGate}
+          onCycleInput={cycleXrayInput}
+        />
       )}
 
       {/* Corner zoom controls */}
