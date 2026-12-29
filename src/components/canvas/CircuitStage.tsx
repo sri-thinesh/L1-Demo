@@ -1,0 +1,228 @@
+'use client';
+
+import * as React from 'react';
+import { Minus, Plus } from 'lucide-react';
+import {
+  computeCausalCone,
+  computeSettledDiff,
+  getCircuitEngine,
+  toBinaryString,
+} from '@/content/registry';
+import type { CircuitDef } from '@/content/registry';
+import { SlotOverlayItem } from '@/components/devices';
+import { Button } from '@/components/ui/Button';
+import { useWorkspaceStore } from '@/store/workspace-store';
+import { PulseOverlay } from './PulseOverlay';
+import { SystemView } from './SystemView';
+
+export interface CircuitStageProps {
+  readonly circuit: CircuitDef;
+}
+
+const SUMMARY_NETS = ['ALU_OUT', 'RES_REG', 'FLAGS', 'FLAG_C', 'FLAG_Z'] as const;
+
+export function CircuitStage({ circuit }: CircuitStageProps) {
+  const inputValues = useWorkspaceStore((s) => s.inputValues);
+  const currentRun = useWorkspaceStore((s) => s.currentRun);
+  const prevSettledSnapshot = useWorkspaceStore((s) => s.prevSettledSnapshot);
+  const slotDevices = useWorkspaceStore((s) => s.slotDevices);
+  const viewMode = useWorkspaceStore((s) => s.viewMode);
+  const zoomPath = useWorkspaceStore((s) => s.zoomPath);
+  const playback = useWorkspaceStore((s) => s.playback);
+  const selectedCausalNet = useWorkspaceStore((s) => s.selectedCausalNet);
+  const diffEnabled = useWorkspaceStore((s) => s.diffEnabled);
+
+  const toggleInputBit = useWorkspaceStore((s) => s.toggleInputBit);
+  const pulseResetButton = useWorkspaceStore((s) => s.pulseResetButton);
+  const stepClockCycle = useWorkspaceStore((s) => s.stepClockCycle);
+  const toggleClockHalfEdge = useWorkspaceStore((s) => s.toggleClockHalfEdge);
+  const setClockAutoRun = useWorkspaceStore((s) => s.setClockAutoRun);
+  const zoomInto = useWorkspaceStore((s) => s.zoomInto);
+  const setViewMode = useWorkspaceStore((s) => s.setViewMode);
+  const setSelectedCausalNet = useWorkspaceStore((s) => s.setSelectedCausalNet);
+
+  const [zoomScale, setZoomScale] = React.useState(1);
+
+  const snapshot =
+    currentRun.snapshots[playback.tickIndex] ??
+    currentRun.snapshots[currentRun.maxTick] ??
+    prevSettledSnapshot;
+
+  const settledSnapshot = currentRun.snapshots[currentRun.maxTick] ?? snapshot;
+
+  const changedNets = React.useMemo(
+    () => computeSettledDiff(prevSettledSnapshot, settledSnapshot),
+    [prevSettledSnapshot, settledSnapshot],
+  );
+
+  const activeNets = React.useMemo(() => {
+    const set = new Set<string>();
+    for (const ev of currentRun.events) {
+      if (ev.tick === playback.tickIndex) set.add(ev.netId);
+    }
+    return set;
+  }, [currentRun.events, playback.tickIndex]);
+
+  const causalCone = React.useMemo(() => {
+    if (!selectedCausalNet) return null;
+    const engine = getCircuitEngine(circuit.id);
+    if (!engine) return null;
+    const [netId, bitStr] = selectedCausalNet.split(':');
+    if (!netId) return null;
+    const bitIndex = bitStr !== undefined ? Number(bitStr) : undefined;
+    return computeCausalCone(engine, netId, bitIndex);
+  }, [circuit.id, selectedCausalNet]);
+
+  const simSummary = React.useMemo(() => {
+    const outputs: Record<string, string> = {};
+    for (const netId of SUMMARY_NETS) {
+      const vec = snapshot[netId];
+      outputs[netId] = vec ? toBinaryString(vec) : '';
+    }
+    const clkBit = inputValues['CLK']?.[0];
+    const rstBit = inputValues['RST']?.[0];
+    const modeBit = inputValues['REG_MODE']?.[0];
+    return JSON.stringify({
+      circuitId: circuit.id,
+      viewMode,
+      zoomPath,
+      tickIndex: playback.tickIndex,
+      maxTick: currentRun.maxTick,
+      settled: currentRun.settled,
+      clk: clkBit === 'X' ? 'X' : clkBit === 1 ? '1' : '0',
+      rst: rstBit === 'X' ? 'X' : rstBit === 1 ? '1' : '0',
+      regMode: modeBit === 'X' ? 'X' : modeBit === 1 ? '1' : '0',
+      outputs,
+      changedNetsCount: changedNets.size,
+      causalNet: selectedCausalNet,
+      diffEnabled,
+    });
+  }, [
+    changedNets.size,
+    circuit.id,
+    currentRun.maxTick,
+    currentRun.settled,
+    diffEnabled,
+    inputValues,
+    playback.tickIndex,
+    selectedCausalNet,
+    snapshot,
+    viewMode,
+    zoomPath,
+  ]);
+
+  const { w, h } = circuit.layouts.system.viewBox;
+
+  return (
+    <section
+      aria-label={`${circuit.name} stage`}
+      data-sim-summary={simSummary}
+      className="l1-dot-grid relative flex min-h-0 w-full flex-1 items-center overflow-auto px-2 pt-2 pb-28 sm:justify-center sm:px-4 sm:pb-20"
+    >
+      {viewMode === 'system' ? (
+        <div
+          className="relative w-[980px] shrink-0 origin-left transition-transform duration-150 ease-out md:w-full md:max-w-[1200px] md:origin-center"
+          style={{
+            aspectRatio: `${w} / ${h}`,
+            transform: `scale(${zoomScale})`,
+          }}
+        >
+          <SystemView
+            circuit={circuit}
+            snapshot={snapshot}
+            changedNets={changedNets}
+            causalCone={causalCone}
+            diffEnabled={diffEnabled}
+            onZoomNode={zoomInto}
+          />
+          <PulseOverlay
+            viewBox={circuit.layouts.system.viewBox}
+            wires={circuit.layouts.system.wires}
+            activeNets={activeNets}
+            playing={playback.playing}
+            tickIndex={playback.tickIndex}
+          />
+          <div className="pointer-events-none absolute inset-0 z-10">
+            {circuit.slots.map((slot) => {
+              const rect = circuit.layouts.system.slots[slot.id];
+              if (!rect) return null;
+              const value =
+                slot.direction === 'input'
+                  ? (inputValues[slot.netId] ?? snapshot[slot.netId])
+                  : snapshot[slot.netId];
+              if (!value) return null;
+              const deviceId = slotDevices[slot.id] ?? slot.defaultDevice;
+              return (
+                <SlotOverlayItem
+                  key={slot.id}
+                  slot={slot}
+                  rect={rect}
+                  viewBox={circuit.layouts.system.viewBox}
+                  deviceId={deviceId}
+                  value={value}
+                  onToggleBit={toggleInputBit}
+                  onPushReset={pulseResetButton}
+                  onClockStep={() => stepClockCycle()}
+                  onClockHalfEdge={toggleClockHalfEdge}
+                  autoRun={playback.autoRun}
+                  onToggleAutoRun={() => setClockAutoRun(!playback.autoRun)}
+                  onSelectCausalBit={setSelectedCausalNet}
+                />
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-3 rounded-[12px] border border-border-subtle bg-surface px-6 py-5 text-center">
+          <p className="text-sm font-medium text-text-primary">
+            {viewMode === 'schematic'
+              ? `Schematic view${zoomPath[0] ? ` · ${zoomPath[0]}` : ''}`
+              : `CMOS X-Ray · ${zoomPath[0] ?? 'NOT'}`}
+          </p>
+          <p className="text-xs text-text-muted">
+            Detailed internal rendering ships in Layers 7 and 8.
+          </p>
+          <Button variant="default" onClick={() => setViewMode('system')}>
+            Back to System
+          </Button>
+        </div>
+      )}
+
+      {/* Corner zoom controls */}
+      <div className="fixed right-3 bottom-[68px] z-20 flex items-center gap-0.5 rounded-[10px] border border-border-subtle bg-surface p-0.5 sm:right-4 sm:bottom-4 sm:gap-1 sm:p-1">
+        <Button
+          variant="ghost"
+          size="icon"
+          data-testid="zoom-out"
+          aria-label="Zoom out"
+          onClick={() =>
+            setZoomScale((s) => Math.max(0.6, Math.round((s - 0.15) * 100) / 100))
+          }
+        >
+          <Minus className="h-4 w-4" aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          data-testid="zoom-fit"
+          aria-label="Reset zoom to 100%"
+          onClick={() => setZoomScale(1)}
+          className="font-mono text-xs l1-tabular"
+        >
+          {Math.round(zoomScale * 100)}%
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          data-testid="zoom-in"
+          aria-label="Zoom in"
+          onClick={() =>
+            setZoomScale((s) => Math.min(2, Math.round((s + 0.15) * 100) / 100))
+          }
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+        </Button>
+      </div>
+    </section>
+  );
+}
