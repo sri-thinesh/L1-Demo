@@ -7,6 +7,8 @@ import { formatWarning } from '@/lib/format';
 import { AppShell, PresentToggle, ThemeToggle, TopBar } from '@/components/layout';
 import { Button, SegmentedControl } from '@/components/ui';
 import { CircuitStage } from '@/components/canvas/CircuitStage';
+import { TimingStrip } from '@/components/canvas/TimingStrip';
+import { WalkthroughCard } from '@/components/inspector/WalkthroughCard';
 import { useWorkspaceStore } from '@/store/workspace-store';
 import { BreadcrumbBar } from './BreadcrumbBar';
 import { PlaybackBar } from './PlaybackBar';
@@ -73,6 +75,9 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
   const diffEnabled = useWorkspaceStore((s) => s.diffEnabled);
   const openDrawer = useWorkspaceStore((s) => s.openDrawer);
   const pinnedCount = useWorkspaceStore((s) => s.pinnedProbes.length);
+  const timingChannels = useWorkspaceStore((s) => s.timingChannels);
+  const timingHistory = useWorkspaceStore((s) => s.timingHistory);
+  const activeWalkthrough = useWorkspaceStore((s) => s.activeWalkthrough);
   const setViewMode = useWorkspaceStore((s) => s.setViewMode);
   const setPresentMode = useWorkspaceStore((s) => s.setPresentMode);
   const toggleDiffEnabled = useWorkspaceStore((s) => s.toggleDiffEnabled);
@@ -178,28 +183,61 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
         <UrlNotice />
         <CircuitStage circuit={circuit} />
         {!presentMode && (
-          <div className="fixed bottom-[68px] left-3 z-20 flex items-center gap-0.5 rounded-[10px] border border-border-subtle bg-surface p-0.5 sm:bottom-4 sm:left-4 sm:gap-1 sm:p-1">
-            <Button
-              variant={diffEnabled ? 'primary' : 'ghost'}
-              size="sm"
-              data-testid="diff-toggle"
-              aria-pressed={diffEnabled}
-              onClick={toggleDiffEnabled}
-              className="min-h-[44px] px-2.5 text-xs"
-            >
-              Diff
-            </Button>
-            <Button
-              variant={openDrawer === 'inspector' ? 'primary' : 'ghost'}
-              size="sm"
-              data-testid="inspector-toggle"
-              aria-pressed={openDrawer === 'inspector'}
-              onClick={() => setOpenDrawer('inspector')}
-              className="min-h-[44px] px-2.5 text-xs"
-            >
-              Probes{pinnedCount > 0 ? ` (${pinnedCount})` : ''}
-            </Button>
-          </div>
+          <>
+            <TimingStrip
+              open={openDrawer === 'timing'}
+              channels={timingChannels}
+              history={timingHistory}
+              onClose={() => setOpenDrawer('timing')}
+            />
+            <WalkthroughCard />
+            <div className="fixed bottom-[68px] left-3 z-20 flex items-center gap-0.5 rounded-[10px] border border-border-subtle bg-surface p-0.5 sm:bottom-4 sm:left-4 sm:gap-1 sm:p-1">
+              <Button
+                variant={diffEnabled ? 'primary' : 'ghost'}
+                size="sm"
+                data-testid="diff-toggle"
+                aria-pressed={diffEnabled}
+                onClick={toggleDiffEnabled}
+                className="min-h-[44px] px-2 text-xs"
+              >
+                Diff
+              </Button>
+              <Button
+                variant={openDrawer === 'timing' ? 'primary' : 'ghost'}
+                size="sm"
+                data-testid="timing-toggle"
+                aria-pressed={openDrawer === 'timing'}
+                onClick={() => setOpenDrawer('timing')}
+                className="min-h-[44px] px-2 text-xs"
+              >
+                Timing
+              </Button>
+              <Button
+                variant={openDrawer === 'inspector' ? 'primary' : 'ghost'}
+                size="sm"
+                data-testid="inspector-toggle"
+                aria-pressed={openDrawer === 'inspector'}
+                onClick={() => setOpenDrawer('inspector')}
+                className="min-h-[44px] px-2 text-xs"
+              >
+                Probes{pinnedCount > 0 ? ` (${pinnedCount})` : ''}
+              </Button>
+              <Button
+                variant={
+                  activeWalkthrough !== null || openDrawer === 'walkthrough'
+                    ? 'primary'
+                    : 'ghost'
+                }
+                size="sm"
+                data-testid="walkthrough-toggle"
+                aria-pressed={activeWalkthrough !== null || openDrawer === 'walkthrough'}
+                onClick={() => setOpenDrawer('walkthrough')}
+                className="min-h-[44px] px-2 text-xs"
+              >
+                Guide
+              </Button>
+            </div>
+          </>
         )}
         <PlaybackBar />
       </AppShell>
