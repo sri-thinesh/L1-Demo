@@ -20,7 +20,7 @@
 | 4 | Design tokens & minimal UI primitives | done (owner confirmed) | `layer/4-design-tokens-ui` | [#5](https://github.com/sri-thinesh/L1-Demo/pull/5) | | Merged `ebb9454`; Figma MCP + WCAG contrast verified |
 | 5 | State, URL, persistence & share | done (owner confirmed) | `layer/5-state-url-storage` | [#6](https://github.com/sri-thinesh/L1-Demo/pull/6) | | Merged `0fcfeb0`; store frozen; 20 files / 76 tests |
 | 6 | Vertical slice: System workspace & playback | done (owner confirmed) | `layer/6-vertical-slice` | [#7](https://github.com/sri-thinesh/L1-Demo/pull/7) | | Merged `3edb93c`; **owner review gate** passed; 5/5 E2E |
-| 7 | Schematic view & multi-level zoom | built (awaiting test) | `layer/7-schematic-zoom` | | | 5 sub-circuits; 7/7 E2E green |
+| 7 | Schematic view & multi-level zoom | built (awaiting test) | `layer/7-schematic-zoom` | [#8](https://github.com/sri-thinesh/L1-Demo/pull/8) | | 5 sub-circuits; 7/7 E2E green |
 | 8 | CMOS Transistor X-Ray view | not started | | | | `NOT` default, 21 states |
 | 9 | Full I/O devices, probes, causal cone & diff | not started | | | | 16 devices total |
 | 10 | Timing strip (Canvas 2D) & walkthroughs | not started | | | | `WT-01`–`WT-06`, 64-tick cap |
