@@ -104,6 +104,97 @@
   font-variant-numeric: tabular-nums;
 }
 
+[data-present='true'] {
+  font-size: 20px;
+}
+
+[data-present='true'] [data-testid='clock-rate-select'],
+[data-present='true'] [data-testid='invalid-url-notice'],
+[data-present='true'] [data-testid='probe-tooltip'],
+[data-present='true'] aside[aria-label='Pinned probes'],
+[data-present='true'] div:has(> [data-testid='zoom-fit']) {
+  display: none !important;
+}
+
+[data-present='true'] header button,
+[data-present='true'] header [role='tab'],
+[data-present='true'] [data-testid='mobile-view-switch'] button,
+[data-present='true'] nav[aria-label='Simulation playback'] button,
+[data-present='true'] [data-testid='present-exit'],
+[data-present='true'] [data-testid^='xray-gate-'],
+[data-present='true'] [data-testid^='xray-input-'] {
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 20px;
+}
+
+[data-present='true'] [data-testid^='xray-gate-'],
+[data-present='true'] [data-testid^='xray-input-'] {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+[data-present='true'] [data-testid='tick-readout'] {
+  font-size: 20px;
+}
+
+[data-present='true'] section[data-sim-summary] {
+  min-height: 100dvh;
+  padding-top: 84px;
+  padding-bottom: 92px;
+}
+
+@media (min-width: 768px) {
+  [data-present='true'] section[data-sim-summary] > div:has(> svg[viewBox^='0 0 1200']) {
+    max-width: 1040px;
+  }
+}
+
+[data-present='true'] nav[aria-label='Simulation playback'] {
+  min-height: 64px;
+  padding: 4px 8px;
+}
+
+[data-present='true'] svg text {
+  font-size: 18px;
+}
+
+[data-present='true'] svg [data-testid^='cmos-transistor-'] text:last-of-type {
+  transform: translateY(4px);
+}
+
+@media (max-width: 639px) {
+  [data-present='true'] section[data-sim-summary] {
+    padding-top: 152px;
+    padding-bottom: 104px;
+  }
+
+  [data-present='true'] [data-testid='mobile-view-switch'] button {
+    padding-left: 10px;
+    padding-right: 10px;
+    font-size: 18px;
+  }
+
+  [data-present='true'] nav[aria-label='Simulation playback'] {
+    max-width: calc(100vw - 8px);
+    gap: 0;
+    padding: 2px 4px;
+  }
+
+  [data-present='true']
+    nav[aria-label='Simulation playback']
+    button[data-testid='clock-step'] {
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  [data-present='true'] [data-testid='tick-readout'] {
+    padding-left: 4px;
+    padding-right: 6px;
+    letter-spacing: -0.04em;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
