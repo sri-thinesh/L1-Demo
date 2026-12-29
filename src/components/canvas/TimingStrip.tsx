@@ -16,7 +16,7 @@ export interface TimingStripProps {
 const MAX_CHANNELS = 8;
 const MAX_SAMPLES = 64;
 const LABEL_COL_W = 84;
-const STRIP_H = 128; // inside 160 px drawer after 32 px header
+const STRIP_H = 116; // inside 160 px drawer after 44 px header
 
 /**
  * Collapsible Canvas 2D rolling digital logic analyzer (160 px height).
@@ -25,8 +25,11 @@ const STRIP_H = 128; // inside 160 px drawer after 32 px header
 export function TimingStrip({ open, channels, history, onClose }: TimingStripProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [themeRevision, setThemeRevision] = React.useState(0);
-  const visibleChannels = channels.slice(0, MAX_CHANNELS);
-  const visibleHistory = history.slice(-MAX_SAMPLES);
+  const visibleChannels = React.useMemo(
+    () => channels.slice(0, MAX_CHANNELS),
+    [channels],
+  );
+  const visibleHistory = React.useMemo(() => history.slice(-MAX_SAMPLES), [history]);
 
   React.useEffect(() => {
     if (!open || typeof MutationObserver === 'undefined') return;
@@ -174,7 +177,7 @@ export function TimingStrip({ open, channels, history, onClose }: TimingStripPro
       data-history-length={visibleHistory.length}
       className="fixed right-3 bottom-[68px] left-3 z-30 flex h-[160px] flex-col overflow-hidden rounded-[12px] border border-border-subtle bg-surface sm:right-4 sm:left-4"
     >
-      <div className="flex h-[32px] shrink-0 items-center justify-between border-b border-border-subtle px-3 text-xs">
+      <div className="flex h-[44px] shrink-0 items-center justify-between border-b border-border-subtle pl-3 pr-0.5 text-xs">
         <div className="flex items-center gap-3 font-mono text-[11px] l1-tabular">
           <span className="font-sans font-semibold text-text-primary">Timing Strip</span>
           <span className="text-text-muted">{visibleChannels.length}/8 ch</span>
@@ -185,13 +188,13 @@ export function TimingStrip({ open, channels, history, onClose }: TimingStripPro
           size="icon"
           aria-label="Close timing strip"
           onClick={onClose}
-          className="min-h-[28px] min-w-[28px]"
+          className="min-h-[44px] min-w-[44px]"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-hidden">
-        <canvas ref={canvasRef} className="block h-[128px] w-full" />
+        <canvas ref={canvasRef} className="block h-[116px] w-full" />
       </div>
     </aside>
   );

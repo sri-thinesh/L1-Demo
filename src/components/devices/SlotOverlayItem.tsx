@@ -188,10 +188,12 @@ export function SlotOverlayItem({
         aria-label={`Swap device on ${slot.id} (${device?.name ?? deviceId})`}
         aria-expanded={swapOpen}
         onClick={() => setSwapOpen((v) => !v)}
-        className="flex h-[18px] w-full shrink-0 items-center justify-between rounded-t-[9px] border-b border-border-subtle px-2 pb-[1px] text-[10px] leading-tight hover:bg-well cursor-pointer"
+        className="flex h-[18px] w-full shrink-0 items-center justify-between gap-1 rounded-t-[9px] border-b border-border-subtle px-1.5 pb-[1px] text-[9.5px] leading-tight hover:bg-well cursor-pointer"
       >
-        <span className="font-mono font-medium text-text-primary">{titleText}</span>
-        <span className="truncate pl-1 text-text-muted">{device?.name ?? deviceId}</span>
+        <span className="shrink-0 font-mono font-medium text-text-primary">
+          {titleText}
+        </span>
+        <span className="truncate text-text-muted">{device?.name ?? deviceId}</span>
       </button>
       <SlotSwapPopover
         slot={slot}

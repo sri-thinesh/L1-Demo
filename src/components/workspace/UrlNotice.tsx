@@ -25,7 +25,7 @@ export function UrlNotice() {
         data-testid="invalid-url-dismiss"
         aria-label="Dismiss notice"
         onClick={dismiss}
-        className="min-h-[36px] min-w-[36px] text-warning hover:text-text-primary"
+        className="min-h-[44px] min-w-[44px] text-warning hover:text-text-primary"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </Button>

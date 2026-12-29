@@ -59,7 +59,7 @@ export function WalkthroughCard() {
             data-testid="walkthrough-close"
             aria-label="Close walkthrough list"
             onClick={() => setOpenDrawer('walkthrough')}
-            className="min-h-[32px] min-w-[32px]"
+            className="min-h-[44px] min-w-[44px]"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
@@ -70,7 +70,7 @@ export function WalkthroughCard() {
               key={wt.id}
               type="button"
               onClick={() => loadWalkthrough(wt.id, 0)}
-              className="flex min-h-[36px] items-center gap-2 rounded-[8px] px-2 py-1 text-left text-xs hover:bg-well cursor-pointer"
+              className="flex min-h-[44px] items-center gap-2 rounded-[8px] px-2 py-1 text-left text-xs hover:bg-well cursor-pointer"
             >
               <span className="font-mono font-medium uppercase text-accent">{wt.id}</span>
               <span className="truncate text-text-primary">{wt.title}</span>
@@ -105,7 +105,7 @@ export function WalkthroughCard() {
           data-testid="walkthrough-close"
           aria-label="Close walkthrough"
           onClick={closeWalkthrough}
-          className="min-h-[32px] min-w-[32px]"
+          className="min-h-[44px] min-w-[44px]"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>
@@ -128,7 +128,7 @@ export function WalkthroughCard() {
           data-testid="walkthrough-prev"
           disabled={isFirst}
           onClick={() => stepWalkthrough(-1)}
-          className="min-h-[36px] px-2.5 text-xs"
+          className="min-h-[44px] px-3 text-xs"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Prev
@@ -139,7 +139,7 @@ export function WalkthroughCard() {
           data-testid="walkthrough-next"
           disabled={isLast}
           onClick={() => stepWalkthrough(1)}
-          className="min-h-[36px] px-2.5 text-xs"
+          className="min-h-[44px] px-3 text-xs"
         >
           Next
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

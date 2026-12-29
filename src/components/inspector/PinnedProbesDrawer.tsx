@@ -45,7 +45,7 @@ export function PinnedProbesDrawer({
           size="icon"
           aria-label="Close probes drawer"
           onClick={onClose}
-          className="min-h-[36px] min-w-[36px]"
+          className="min-h-[44px] min-w-[44px]"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </Button>

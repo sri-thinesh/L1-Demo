@@ -47,7 +47,7 @@ export function BreadcrumbBar({ circuit, presentMode = false }: BreadcrumbBarPro
         <button
           type="button"
           onClick={() => setViewMode('system')}
-          className="hidden min-h-[36px] shrink-0 items-center rounded-[6px] px-1 text-text-muted hover:text-text-primary sm:inline-flex cursor-pointer"
+          className="hidden min-h-[44px] shrink-0 items-center rounded-[6px] px-1 text-text-muted hover:text-text-primary sm:inline-flex cursor-pointer"
         >
           System
         </button>
@@ -63,7 +63,7 @@ export function BreadcrumbBar({ circuit, presentMode = false }: BreadcrumbBarPro
               <button
                 type="button"
                 onClick={() => setZoomPath([])}
-                className="inline-flex min-h-[36px] shrink-0 items-center rounded-[6px] px-1 text-text-muted hover:text-text-primary cursor-pointer"
+                className="inline-flex min-h-[44px] shrink-0 items-center rounded-[6px] px-1 text-text-muted hover:text-text-primary cursor-pointer"
               >
                 Schematic
               </button>
@@ -89,7 +89,7 @@ export function BreadcrumbBar({ circuit, presentMode = false }: BreadcrumbBarPro
               setViewMode('schematic');
               setZoomPath([]);
             }}
-            className="hidden min-h-[36px] shrink-0 items-center rounded-[6px] px-1 text-text-muted hover:text-text-primary sm:inline-flex cursor-pointer"
+            className="hidden min-h-[44px] shrink-0 items-center rounded-[6px] px-1 text-text-muted hover:text-text-primary sm:inline-flex cursor-pointer"
           >
             Schematic
           </button>
