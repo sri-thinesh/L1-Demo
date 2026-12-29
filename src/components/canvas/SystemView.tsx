@@ -17,6 +17,8 @@ export interface SystemViewProps {
   readonly causalCone: CausalConeResult | null;
   readonly diffEnabled: boolean;
   readonly onZoomNode: (subCircuitId: string) => void;
+  readonly onHoverNet?: (netId: string | null, clientX: number, clientY: number) => void;
+  readonly onPinNet?: (netId: string) => void;
 }
 
 const NODE_SUBTITLES: Readonly<Record<string, string>> = {
@@ -81,6 +83,8 @@ export function SystemView({
   causalCone,
   diffEnabled,
   onZoomNode,
+  onHoverNet,
+  onPinNet,
 }: SystemViewProps) {
   const layout = circuit.layouts.system;
   const netMap = React.useMemo(
@@ -123,10 +127,26 @@ export function SystemView({
           return (
             <g
               key={`${wire.netId}-${idx}`}
+              data-wire-net={wire.netId}
+              data-dimmed={dimmed ? 'true' : 'false'}
+              data-diff={showDiff ? 'true' : 'false'}
               style={{
                 opacity: dimmed ? 0.22 : 1,
                 transition: 'opacity 150ms ease-out',
+                cursor: onPinNet ? 'pointer' : undefined,
               }}
+              onMouseEnter={
+                onHoverNet
+                  ? (e) => onHoverNet(wire.netId, e.clientX, e.clientY)
+                  : undefined
+              }
+              onMouseMove={
+                onHoverNet
+                  ? (e) => onHoverNet(wire.netId, e.clientX, e.clientY)
+                  : undefined
+              }
+              onMouseLeave={onHoverNet ? () => onHoverNet(null, 0, 0) : undefined}
+              onClick={onPinNet ? () => onPinNet(wire.netId) : undefined}
             >
               {showDiff && (
                 <polyline
@@ -148,6 +168,7 @@ export function SystemView({
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
+              <polyline points={pts} fill="none" stroke="transparent" strokeWidth={12} />
               {slash && (
                 <g transform={`translate(${slash.x}, ${slash.y})`}>
                   <line

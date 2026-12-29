@@ -2,7 +2,14 @@
 
 import * as React from 'react';
 import { getDeviceDef } from '@/content/registry';
-import type { BitVector, LayoutNodeRect, SlotDef } from '@/content/registry';
+import type { Bit, BitVector, LayoutNodeRect, SlotDef } from '@/content/registry';
+import {
+  BuzzerIndDevice,
+  ConstRailDevice,
+  HexKeypadDevice,
+  LogicProbePillDevice,
+  TimingTapDevice,
+} from './ExtraDevices';
 import {
   ClockGenDevice,
   DipBank4Device,
@@ -18,6 +25,7 @@ import {
   SevenSegHexDevice,
   ValueReadoutDevice,
 } from './OutputDevices';
+import { SlotSwapPopover } from './SlotSwapPopover';
 
 export interface SlotOverlayItemProps {
   readonly slot: SlotDef;
@@ -25,7 +33,16 @@ export interface SlotOverlayItemProps {
   readonly viewBox: { readonly w: number; readonly h: number };
   readonly deviceId: string;
   readonly value: BitVector;
+  readonly prevValue?: BitVector;
+  readonly muted: boolean;
+  readonly onToggleMuted: () => void;
+  readonly timingActive: boolean;
+  readonly timingChannelCount: number;
+  readonly onToggleTimingTap: (netId: string) => boolean;
   readonly onToggleBit: (netId: string, bitIndex: number) => void;
+  readonly onSetBit: (netId: string, bitIndex: number, bit: Bit) => void;
+  readonly onSetVector: (netId: string, vec: BitVector) => void;
+  readonly onSelectDevice: (slotId: string, deviceId: string) => void;
   readonly onPushReset: () => void;
   readonly onClockStep: () => void;
   readonly onClockHalfEdge: () => void;
@@ -40,7 +57,16 @@ export function SlotOverlayItem({
   viewBox,
   deviceId,
   value,
+  prevValue,
+  muted,
+  onToggleMuted,
+  timingActive,
+  timingChannelCount,
+  onToggleTimingTap,
   onToggleBit,
+  onSetBit,
+  onSetVector,
+  onSelectDevice,
   onPushReset,
   onClockStep,
   onClockHalfEdge,
@@ -48,6 +74,7 @@ export function SlotOverlayItem({
   onToggleAutoRun,
   onSelectCausalBit,
 }: SlotOverlayItemProps) {
+  const [swapOpen, setSwapOpen] = React.useState(false);
   const device = getDeviceDef(deviceId);
   const titleText =
     slot.netId === 'REG_MODE'
@@ -61,6 +88,7 @@ export function SlotOverlayItem({
     top: `${(rect.y / viewBox.h) * 100}%`,
     width: `${(rect.w / viewBox.w) * 100}%`,
     height: `${(rect.h / viewBox.h) * 100}%`,
+    zIndex: swapOpen ? 40 : undefined,
   };
 
   let body: React.ReactNode;
@@ -82,7 +110,29 @@ export function SlotOverlayItem({
     else if (deviceId === 'toggle-switch') body = <ToggleSwitchDevice {...props} />;
     else if (deviceId === 'push-button') body = <PushButtonDevice {...props} />;
     else if (deviceId === 'clock-gen') body = <ClockGenDevice {...props} />;
-    else body = <ToggleBankDevice {...props} />;
+    else if (deviceId === 'hex-keypad') {
+      body = (
+        <HexKeypadDevice
+          slotId={slot.id}
+          netId={slot.netId}
+          value={value}
+          onSetVector={(vec) => onSetVector(slot.netId, vec)}
+        />
+      );
+    } else if (deviceId === 'const-rail') {
+      body = (
+        <ConstRailDevice
+          slotId={slot.id}
+          netId={slot.netId}
+          width={slot.width}
+          value={value}
+          onSetBit={(bitIndex, bit) => onSetBit(slot.netId, bitIndex, bit)}
+          onSetVector={(vec) => onSetVector(slot.netId, vec)}
+        />
+      );
+    } else {
+      body = <ToggleBankDevice {...props} />;
+    }
   } else {
     const props = {
       slotId: slot.id,
@@ -96,7 +146,33 @@ export function SlotOverlayItem({
     else if (deviceId === 'led-bar') body = <LedBarDevice {...props} />;
     else if (deviceId === 'value-readout') body = <ValueReadoutDevice {...props} />;
     else if (deviceId === 'flag-lamps') body = <FlagLampsDevice {...props} />;
-    else body = <LedDiscreteDevice {...props} />;
+    else if (deviceId === 'logic-probe-pill') {
+      body = (
+        <LogicProbePillDevice netId={slot.netId} value={value} prevValue={prevValue} />
+      );
+    } else if (deviceId === 'buzzer-ind') {
+      body = (
+        <BuzzerIndDevice
+          slotId={slot.id}
+          netId={slot.netId}
+          value={value}
+          muted={muted}
+          onToggleMuted={onToggleMuted}
+        />
+      );
+    } else if (deviceId === 'timing-tap') {
+      body = (
+        <TimingTapDevice
+          slotId={slot.id}
+          netId={slot.netId}
+          active={timingActive}
+          channelCount={timingChannelCount}
+          onToggleTap={() => onToggleTimingTap(slot.netId)}
+        />
+      );
+    } else {
+      body = <LedDiscreteDevice {...props} />;
+    }
   }
 
   return (
@@ -104,12 +180,26 @@ export function SlotOverlayItem({
       style={style}
       data-testid={`slot-${slot.id}`}
       data-device-id={deviceId}
-      className="pointer-events-auto absolute flex flex-col overflow-hidden rounded-[10px] border border-border-subtle bg-surface"
+      className="pointer-events-auto absolute flex flex-col rounded-[10px] border border-border-subtle bg-surface"
     >
-      <div className="flex h-[18px] shrink-0 items-center justify-between border-b border-border-subtle px-2 pb-[1px] text-[10px] leading-tight">
+      <button
+        type="button"
+        data-testid={`slot-${slot.id}-swap`}
+        aria-label={`Swap device on ${slot.id} (${device?.name ?? deviceId})`}
+        aria-expanded={swapOpen}
+        onClick={() => setSwapOpen((v) => !v)}
+        className="flex h-[18px] w-full shrink-0 items-center justify-between rounded-t-[9px] border-b border-border-subtle px-2 pb-[1px] text-[10px] leading-tight hover:bg-well cursor-pointer"
+      >
         <span className="font-mono font-medium text-text-primary">{titleText}</span>
         <span className="truncate pl-1 text-text-muted">{device?.name ?? deviceId}</span>
-      </div>
+      </button>
+      <SlotSwapPopover
+        slot={slot}
+        activeDeviceId={deviceId}
+        open={swapOpen}
+        onClose={() => setSwapOpen(false)}
+        onSelectDevice={(devId) => onSelectDevice(slot.id, devId)}
+      />
       <div
         data-testid={slot.direction === 'output' ? `output-${slot.id}` : undefined}
         className="flex min-h-0 flex-1 items-center"

@@ -11,6 +11,8 @@ import {
 } from '@/content/registry';
 import type { CircuitDef } from '@/content/registry';
 import { SlotOverlayItem } from '@/components/devices';
+import { PinnedProbesDrawer } from '@/components/inspector/PinnedProbesDrawer';
+import { ProbeTooltip } from '@/components/inspector/ProbeTooltip';
 import { Button } from '@/components/ui/Button';
 import { useWorkspaceStore } from '@/store/workspace-store';
 import { CmosXrayView } from './CmosXrayView';
@@ -36,8 +38,15 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
   const playback = useWorkspaceStore((s) => s.playback);
   const selectedCausalNet = useWorkspaceStore((s) => s.selectedCausalNet);
   const diffEnabled = useWorkspaceStore((s) => s.diffEnabled);
+  const pinnedProbes = useWorkspaceStore((s) => s.pinnedProbes);
+  const timingChannels = useWorkspaceStore((s) => s.timingChannels);
+  const openDrawer = useWorkspaceStore((s) => s.openDrawer);
+  const muted = useWorkspaceStore((s) => s.muted);
 
   const toggleInputBit = useWorkspaceStore((s) => s.toggleInputBit);
+  const setInputBit = useWorkspaceStore((s) => s.setInputBit);
+  const setInputVector = useWorkspaceStore((s) => s.setInputVector);
+  const setSlotDevice = useWorkspaceStore((s) => s.setSlotDevice);
   const pulseResetButton = useWorkspaceStore((s) => s.pulseResetButton);
   const stepClockCycle = useWorkspaceStore((s) => s.stepClockCycle);
   const toggleClockHalfEdge = useWorkspaceStore((s) => s.toggleClockHalfEdge);
@@ -46,8 +55,19 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
   const setXrayGate = useWorkspaceStore((s) => s.setXrayGate);
   const cycleXrayInput = useWorkspaceStore((s) => s.cycleXrayInput);
   const setSelectedCausalNet = useWorkspaceStore((s) => s.setSelectedCausalNet);
+  const pinProbe = useWorkspaceStore((s) => s.pinProbe);
+  const unpinProbe = useWorkspaceStore((s) => s.unpinProbe);
+  const toggleTimingChannel = useWorkspaceStore((s) => s.toggleTimingChannel);
+  const setOpenDrawer = useWorkspaceStore((s) => s.setOpenDrawer);
+  const setMuted = useWorkspaceStore((s) => s.setMuted);
 
   const [zoomScale, setZoomScale] = React.useState(1);
+  const [hoverInfo, setHoverInfo] = React.useState<{
+    netId: string;
+    x: number;
+    y: number;
+  } | null>(null);
+  const [probeCapNotice, setProbeCapNotice] = React.useState(false);
 
   const snapshot =
     currentRun.snapshots[playback.tickIndex] ??
@@ -147,12 +167,61 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
       : circuit.layouts.system;
   const { w, h } = activeLayout.viewBox;
 
+  const lastChangedTick = React.useMemo(() => {
+    if (!hoverInfo) return null;
+    let tick: number | null = null;
+    for (const ev of currentRun.events) {
+      if (ev.netId === hoverInfo.netId && ev.tick <= playback.tickIndex) {
+        tick = ev.tick;
+      }
+    }
+    return tick;
+  }, [currentRun.events, hoverInfo, playback.tickIndex]);
+
+  function handleHoverNet(netId: string | null, x: number, y: number) {
+    if (!netId) {
+      setHoverInfo(null);
+      return;
+    }
+    setHoverInfo({ netId, x, y });
+  }
+
+  function handlePinNet(netId: string) {
+    const ok = pinProbe(netId);
+    if (!ok && !pinnedProbes.includes(netId)) {
+      setProbeCapNotice(true);
+      if (openDrawer !== 'inspector') {
+        setOpenDrawer('inspector');
+      }
+      return;
+    }
+    setProbeCapNotice(false);
+    if (openDrawer !== 'inspector') {
+      setOpenDrawer('inspector');
+    }
+  }
+
   return (
     <section
       aria-label={`${circuit.name} stage`}
       data-sim-summary={simSummary}
       className="l1-dot-grid relative flex min-h-0 w-full flex-1 items-center overflow-auto px-2 pt-2 pb-28 sm:justify-center sm:px-4 sm:pb-20"
     >
+      {selectedCausalNet && (
+        <div
+          data-testid="causal-active"
+          className="fixed top-[60px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-[8px] border border-accent bg-surface px-3 py-1 font-mono text-xs text-text-primary"
+        >
+          <span>Causal cone: {selectedCausalNet}</span>
+          <button
+            type="button"
+            onClick={() => setSelectedCausalNet(selectedCausalNet)}
+            className="text-accent hover:underline cursor-pointer"
+          >
+            Clear
+          </button>
+        </div>
+      )}
       {viewMode === 'system' || viewMode === 'schematic' ? (
         <div
           className="relative w-[980px] shrink-0 origin-left transition-transform duration-150 ease-out md:w-full md:max-w-[1200px] md:origin-center"
@@ -169,6 +238,8 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
               causalCone={causalCone}
               diffEnabled={diffEnabled}
               onZoomNode={zoomInto}
+              onHoverNet={handleHoverNet}
+              onPinNet={handlePinNet}
             />
           ) : (
             <SchematicView
@@ -179,6 +250,8 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
               causalCone={causalCone}
               diffEnabled={diffEnabled}
               onZoomNode={zoomInto}
+              onHoverNet={handleHoverNet}
+              onPinNet={handlePinNet}
             />
           )}
           <PulseOverlay
@@ -207,7 +280,16 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
                     viewBox={circuit.layouts.system.viewBox}
                     deviceId={deviceId}
                     value={value}
+                    prevValue={prevSettledSnapshot[slot.netId]}
+                    muted={muted}
+                    onToggleMuted={() => setMuted(!muted)}
+                    timingActive={timingChannels.includes(slot.netId)}
+                    timingChannelCount={timingChannels.length}
+                    onToggleTimingTap={toggleTimingChannel}
                     onToggleBit={toggleInputBit}
+                    onSetBit={setInputBit}
+                    onSetVector={setInputVector}
+                    onSelectDevice={setSlotDevice}
                     onPushReset={pulseResetButton}
                     onClockStep={() => stepClockCycle()}
                     onClockHalfEdge={toggleClockHalfEdge}
@@ -229,6 +311,26 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
           onCycleInput={cycleXrayInput}
         />
       )}
+
+      <ProbeTooltip
+        netId={hoverInfo?.netId ?? null}
+        value={hoverInfo ? snapshot[hoverInfo.netId] : undefined}
+        lastChangedTick={lastChangedTick}
+        x={hoverInfo?.x ?? 0}
+        y={hoverInfo?.y ?? 0}
+      />
+
+      <PinnedProbesDrawer
+        open={openDrawer === 'inspector'}
+        pinnedProbes={pinnedProbes}
+        snapshot={snapshot}
+        capNotice={probeCapNotice}
+        onUnpin={(netId) => {
+          setProbeCapNotice(false);
+          unpinProbe(netId);
+        }}
+        onClose={() => setOpenDrawer('inspector')}
+      />
 
       {/* Corner zoom controls */}
       <div className="fixed right-3 bottom-[68px] z-20 flex items-center gap-0.5 rounded-[10px] border border-border-subtle bg-surface p-0.5 sm:right-4 sm:bottom-4 sm:gap-1 sm:p-1">
