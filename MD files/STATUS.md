@@ -22,7 +22,7 @@
 | 6 | Vertical slice: System workspace & playback | done (owner confirmed) | `layer/6-vertical-slice` | [#7](https://github.com/sri-thinesh/L1-Demo/pull/7) | | Merged `3edb93c`; **owner review gate** passed; 5/5 E2E |
 | 7 | Schematic view & multi-level zoom | done (owner confirmed) | `layer/7-schematic-zoom` | [#8](https://github.com/sri-thinesh/L1-Demo/pull/8) | | Merged `cc02124`; 5 sub-circuits; 7/7 E2E green |
 | 8 | CMOS Transistor X-Ray view | done (owner confirmed) | `layer/8-cmos-xray` | [#9](https://github.com/sri-thinesh/L1-Demo/pull/9) | | Merged `6a5dc85`; `NOT` default, 21/21 states, 9/9 E2E |
-| 9 | Full I/O devices, probes, causal cone & diff | not started | | | | 16 devices total |
+| 9 | Full I/O devices, probes, causal cone & diff | built (awaiting test) | `layer/9-devices-probes` | | | All 16 devices; 11/11 E2E green |
 | 10 | Timing strip (Canvas 2D) & walkthroughs | not started | | | | `WT-01`–`WT-06`, 64-tick cap |
 | 11 | Minimal Home & Present mode | not started | | | | `?present=1`, `Esc` |
 | 12 | Polish, minimalism & hardening | not started | | | | DevTools perf + a11y |

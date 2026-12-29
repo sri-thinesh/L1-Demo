@@ -70,8 +70,13 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
   const viewMode = useWorkspaceStore((s) => s.viewMode);
   const warnings = useWorkspaceStore((s) => s.currentRun.warnings);
   const presentMode = useWorkspaceStore((s) => s.presentMode);
+  const diffEnabled = useWorkspaceStore((s) => s.diffEnabled);
+  const openDrawer = useWorkspaceStore((s) => s.openDrawer);
+  const pinnedCount = useWorkspaceStore((s) => s.pinnedProbes.length);
   const setViewMode = useWorkspaceStore((s) => s.setViewMode);
   const setPresentMode = useWorkspaceStore((s) => s.setPresentMode);
+  const toggleDiffEnabled = useWorkspaceStore((s) => s.toggleDiffEnabled);
+  const setOpenDrawer = useWorkspaceStore((s) => s.setOpenDrawer);
   const hydrateCircuit = useWorkspaceStore((s) => s.hydrateCircuit);
   const resetWorkspace = useWorkspaceStore((s) => s.resetWorkspace);
 
@@ -172,6 +177,30 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
         </div>
         <UrlNotice />
         <CircuitStage circuit={circuit} />
+        {!presentMode && (
+          <div className="fixed bottom-[68px] left-3 z-20 flex items-center gap-0.5 rounded-[10px] border border-border-subtle bg-surface p-0.5 sm:bottom-4 sm:left-4 sm:gap-1 sm:p-1">
+            <Button
+              variant={diffEnabled ? 'primary' : 'ghost'}
+              size="sm"
+              data-testid="diff-toggle"
+              aria-pressed={diffEnabled}
+              onClick={toggleDiffEnabled}
+              className="min-h-[44px] px-2.5 text-xs"
+            >
+              Diff
+            </Button>
+            <Button
+              variant={openDrawer === 'inspector' ? 'primary' : 'ghost'}
+              size="sm"
+              data-testid="inspector-toggle"
+              aria-pressed={openDrawer === 'inspector'}
+              onClick={() => setOpenDrawer('inspector')}
+              className="min-h-[44px] px-2.5 text-xs"
+            >
+              Probes{pinnedCount > 0 ? ` (${pinnedCount})` : ''}
+            </Button>
+          </div>
+        )}
         <PlaybackBar />
       </AppShell>
     </WorkspaceErrorBoundary>

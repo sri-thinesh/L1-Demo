@@ -20,6 +20,8 @@ export interface SchematicViewProps {
   readonly causalCone: CausalConeResult | null;
   readonly diffEnabled: boolean;
   readonly onZoomNode: (targetId: string) => void;
+  readonly onHoverNet?: (netId: string | null, clientX: number, clientY: number) => void;
+  readonly onPinNet?: (netId: string) => void;
 }
 
 function wirePointsAttr(points: readonly LayoutPoint[]): string {
@@ -983,6 +985,8 @@ export function SchematicView({
   causalCone,
   diffEnabled,
   onZoomNode,
+  onHoverNet,
+  onPinNet,
 }: SchematicViewProps) {
   const layout = circuit.layouts.schematic;
   const nodeMap = React.useMemo(
@@ -1036,7 +1040,22 @@ export function SchematicView({
         return (
           <g
             key={`${wire.netId}-${idx}`}
-            style={{ opacity: dimmed ? 0.22 : 1, transition: 'opacity 150ms ease-out' }}
+            data-wire-net={wire.netId}
+            data-dimmed={dimmed ? 'true' : 'false'}
+            data-diff={showDiff ? 'true' : 'false'}
+            style={{
+              opacity: dimmed ? 0.22 : 1,
+              transition: 'opacity 150ms ease-out',
+              cursor: onPinNet ? 'pointer' : undefined,
+            }}
+            onMouseEnter={
+              onHoverNet ? (e) => onHoverNet(wire.netId, e.clientX, e.clientY) : undefined
+            }
+            onMouseMove={
+              onHoverNet ? (e) => onHoverNet(wire.netId, e.clientX, e.clientY) : undefined
+            }
+            onMouseLeave={onHoverNet ? () => onHoverNet(null, 0, 0) : undefined}
+            onClick={onPinNet ? () => onPinNet(wire.netId) : undefined}
           >
             {showDiff && (
               <polyline
@@ -1057,6 +1076,7 @@ export function SchematicView({
               strokeLinecap="round"
               strokeLinejoin="round"
             />
+            <polyline points={pts} fill="none" stroke="transparent" strokeWidth={12} />
           </g>
         );
       })}

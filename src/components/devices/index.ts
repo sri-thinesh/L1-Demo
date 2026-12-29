@@ -1,4 +1,11 @@
 export {
+  BuzzerIndDevice,
+  ConstRailDevice,
+  HexKeypadDevice,
+  LogicProbePillDevice,
+  TimingTapDevice,
+} from './ExtraDevices';
+export {
   ClockGenDevice,
   DipBank4Device,
   PushButtonDevice,
@@ -16,3 +23,4 @@ export {
   type OutputDeviceProps,
 } from './OutputDevices';
 export { SlotOverlayItem, type SlotOverlayItemProps } from './SlotOverlayItem';
+export { SlotSwapPopover, type SlotSwapPopoverProps } from './SlotSwapPopover';
