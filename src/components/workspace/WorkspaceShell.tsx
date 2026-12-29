@@ -1,7 +1,6 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { RotateCw } from 'lucide-react';
 import type { CircuitDef } from '@/content/registry';
 import { formatWarning } from '@/lib/format';
@@ -9,6 +8,7 @@ import { AppShell, PresentToggle, ThemeToggle, TopBar } from '@/components/layou
 import { Button, SegmentedControl } from '@/components/ui';
 import { CircuitStage } from '@/components/canvas/CircuitStage';
 import { useWorkspaceStore } from '@/store/workspace-store';
+import { BreadcrumbBar } from './BreadcrumbBar';
 import { PlaybackBar } from './PlaybackBar';
 import { ShareButton } from './ShareButton';
 import { UrlNotice } from './UrlNotice';
@@ -98,17 +98,7 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
         <TopBar
           leftSlot={
             <div className="flex min-w-0 items-center gap-2">
-              {!presentMode && (
-                <Link
-                  href="/"
-                  className="inline-flex min-h-[44px] items-center px-1 text-sm font-semibold tracking-tight text-text-primary hover:text-accent"
-                >
-                  L1
-                </Link>
-              )}
-              <span className="hidden truncate text-xs text-text-muted md:inline">
-                / {circuit.name}
-              </span>
+              <BreadcrumbBar circuit={circuit} presentMode={presentMode} />
               {warningText && !presentMode && (
                 <span
                   title={warningText}
