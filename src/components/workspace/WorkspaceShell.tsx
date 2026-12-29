@@ -106,49 +106,76 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
     <WorkspaceErrorBoundary onReset={resetWorkspace}>
       <AppShell presentMode={presentMode}>
         <TopBar
+          className={
+            presentMode
+              ? 'fixed top-0 right-0 left-0 z-30 border-b-0 bg-transparent px-3 pt-3 pointer-events-none'
+              : undefined
+          }
           leftSlot={
-            <div className="flex min-w-0 items-center gap-2">
-              <BreadcrumbBar circuit={circuit} presentMode={presentMode} />
-              {warningText && !presentMode && (
-                <span
-                  title={warningText}
-                  aria-label={warningText}
-                  className="hidden items-center gap-1 text-xs text-warning lg:inline-flex"
-                >
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-warning" />
-                  {warnings[0] === 'oscillation-cap-hit' ? 'Cap hit' : 'Init X'}
-                </span>
-              )}
-            </div>
+            presentMode ? (
+              viewMode !== 'system' ? (
+                <div className="pointer-events-auto hidden rounded-[10px] border border-border-subtle bg-surface px-2 py-0.5 sm:flex">
+                  <BreadcrumbBar circuit={circuit} presentMode={true} />
+                </div>
+              ) : null
+            ) : (
+              <div className="flex min-w-0 items-center gap-2">
+                <BreadcrumbBar circuit={circuit} presentMode={false} />
+                {warningText && (
+                  <span
+                    title={warningText}
+                    aria-label={warningText}
+                    className="hidden items-center gap-1 text-xs text-warning lg:inline-flex"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 rounded-full bg-warning"
+                    />
+                    {warnings[0] === 'oscillation-cap-hit' ? 'Cap hit' : 'Init X'}
+                  </span>
+                )}
+              </div>
+            )
           }
           centerSlot={
-            <SegmentedControl
-              ariaLabel="Workspace view"
-              value={viewMode}
-              onChange={setViewMode}
-              className="hidden sm:inline-flex"
-              options={[
-                {
-                  value: 'system',
-                  label: 'System',
-                  testId: 'view-switch-system',
-                },
-                {
-                  value: 'schematic',
-                  label: 'Schematic',
-                  testId: 'view-switch-schematic',
-                },
-                { value: 'xray', label: 'X-Ray', testId: 'view-switch-xray' },
-              ]}
-            />
+            <div
+              className={
+                presentMode
+                  ? 'pointer-events-auto sm:absolute sm:left-1/2 sm:-translate-x-1/2'
+                  : undefined
+              }
+            >
+              <SegmentedControl
+                ariaLabel="Workspace view"
+                value={viewMode}
+                onChange={setViewMode}
+                className="hidden sm:inline-flex"
+                options={[
+                  {
+                    value: 'system',
+                    label: 'System',
+                    testId: 'view-switch-system',
+                  },
+                  {
+                    value: 'schematic',
+                    label: 'Schematic',
+                    testId: 'view-switch-schematic',
+                  },
+                  { value: 'xray', label: 'X-Ray', testId: 'view-switch-xray' },
+                ]}
+              />
+            </div>
           }
           rightSlot={
             presentMode ? (
-              <PresentToggle
-                active={true}
-                testId="present-exit"
-                onToggle={() => setPresentMode(false)}
-              />
+              <div className="pointer-events-auto">
+                <PresentToggle
+                  active={true}
+                  showLabel={true}
+                  testId="present-exit"
+                  onToggle={() => setPresentMode(false)}
+                />
+              </div>
             ) : (
               <>
                 <ShareButton />
@@ -168,11 +195,19 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
             )
           }
         />
-        <div className="flex justify-center border-b border-border-subtle bg-surface px-2 py-1 sm:hidden">
+        <div
+          data-testid="mobile-view-switch"
+          className={
+            presentMode
+              ? 'fixed top-[76px] right-0 left-0 z-20 flex justify-center px-2 pointer-events-none sm:hidden'
+              : 'flex justify-center border-b border-border-subtle bg-surface px-2 py-1 sm:hidden'
+          }
+        >
           <SegmentedControl
             ariaLabel="Workspace view mobile"
             value={viewMode}
             onChange={setViewMode}
+            className={presentMode ? 'pointer-events-auto bg-surface' : undefined}
             options={[
               { value: 'system', label: 'System' },
               { value: 'schematic', label: 'Schematic' },
@@ -180,7 +215,7 @@ export function WorkspaceShell({ circuit }: WorkspaceShellProps) {
             ]}
           />
         </div>
-        <UrlNotice />
+        {!presentMode && <UrlNotice />}
         <CircuitStage circuit={circuit} />
         {!presentMode && (
           <>
