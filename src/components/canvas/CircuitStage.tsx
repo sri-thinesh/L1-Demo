@@ -13,6 +13,7 @@ import { SlotOverlayItem } from '@/components/devices';
 import { Button } from '@/components/ui/Button';
 import { useWorkspaceStore } from '@/store/workspace-store';
 import { PulseOverlay } from './PulseOverlay';
+import { SchematicView } from './SchematicView';
 import { SystemView } from './SystemView';
 
 export interface CircuitStageProps {
@@ -111,7 +112,15 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
     zoomPath,
   ]);
 
-  const { w, h } = circuit.layouts.system.viewBox;
+  const activeSubCircuitId = viewMode === 'schematic' ? zoomPath[0] : undefined;
+  const activeSubCircuit = activeSubCircuitId
+    ? circuit.subCircuits.find((s) => s.id === activeSubCircuitId)
+    : undefined;
+  const activeLayout =
+    viewMode === 'schematic'
+      ? (activeSubCircuit?.layout ?? circuit.layouts.schematic)
+      : circuit.layouts.system;
+  const { w, h } = activeLayout.viewBox;
 
   return (
     <section
@@ -119,7 +128,7 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
       data-sim-summary={simSummary}
       className="l1-dot-grid relative flex min-h-0 w-full flex-1 items-center overflow-auto px-2 pt-2 pb-28 sm:justify-center sm:px-4 sm:pb-20"
     >
-      {viewMode === 'system' ? (
+      {viewMode === 'system' || viewMode === 'schematic' ? (
         <div
           className="relative w-[980px] shrink-0 origin-left transition-transform duration-150 ease-out md:w-full md:max-w-[1200px] md:origin-center"
           style={{
@@ -127,63 +136,75 @@ export function CircuitStage({ circuit }: CircuitStageProps) {
             transform: `scale(${zoomScale})`,
           }}
         >
-          <SystemView
-            circuit={circuit}
-            snapshot={snapshot}
-            changedNets={changedNets}
-            causalCone={causalCone}
-            diffEnabled={diffEnabled}
-            onZoomNode={zoomInto}
-          />
+          {viewMode === 'system' ? (
+            <SystemView
+              circuit={circuit}
+              snapshot={snapshot}
+              changedNets={changedNets}
+              causalCone={causalCone}
+              diffEnabled={diffEnabled}
+              onZoomNode={zoomInto}
+            />
+          ) : (
+            <SchematicView
+              circuit={circuit}
+              subCircuitId={activeSubCircuitId}
+              snapshot={snapshot}
+              changedNets={changedNets}
+              causalCone={causalCone}
+              diffEnabled={diffEnabled}
+              onZoomNode={zoomInto}
+            />
+          )}
           <PulseOverlay
-            viewBox={circuit.layouts.system.viewBox}
-            wires={circuit.layouts.system.wires}
+            viewBox={activeLayout.viewBox}
+            wires={activeLayout.wires}
             activeNets={activeNets}
             playing={playback.playing}
             tickIndex={playback.tickIndex}
           />
-          <div className="pointer-events-none absolute inset-0 z-10">
-            {circuit.slots.map((slot) => {
-              const rect = circuit.layouts.system.slots[slot.id];
-              if (!rect) return null;
-              const value =
-                slot.direction === 'input'
-                  ? (inputValues[slot.netId] ?? snapshot[slot.netId])
-                  : snapshot[slot.netId];
-              if (!value) return null;
-              const deviceId = slotDevices[slot.id] ?? slot.defaultDevice;
-              return (
-                <SlotOverlayItem
-                  key={slot.id}
-                  slot={slot}
-                  rect={rect}
-                  viewBox={circuit.layouts.system.viewBox}
-                  deviceId={deviceId}
-                  value={value}
-                  onToggleBit={toggleInputBit}
-                  onPushReset={pulseResetButton}
-                  onClockStep={() => stepClockCycle()}
-                  onClockHalfEdge={toggleClockHalfEdge}
-                  autoRun={playback.autoRun}
-                  onToggleAutoRun={() => setClockAutoRun(!playback.autoRun)}
-                  onSelectCausalBit={setSelectedCausalNet}
-                />
-              );
-            })}
-          </div>
+          {viewMode === 'system' && (
+            <div className="pointer-events-none absolute inset-0 z-10">
+              {circuit.slots.map((slot) => {
+                const rect = circuit.layouts.system.slots[slot.id];
+                if (!rect) return null;
+                const value =
+                  slot.direction === 'input'
+                    ? (inputValues[slot.netId] ?? snapshot[slot.netId])
+                    : snapshot[slot.netId];
+                if (!value) return null;
+                const deviceId = slotDevices[slot.id] ?? slot.defaultDevice;
+                return (
+                  <SlotOverlayItem
+                    key={slot.id}
+                    slot={slot}
+                    rect={rect}
+                    viewBox={circuit.layouts.system.viewBox}
+                    deviceId={deviceId}
+                    value={value}
+                    onToggleBit={toggleInputBit}
+                    onPushReset={pulseResetButton}
+                    onClockStep={() => stepClockCycle()}
+                    onClockHalfEdge={toggleClockHalfEdge}
+                    autoRun={playback.autoRun}
+                    onToggleAutoRun={() => setClockAutoRun(!playback.autoRun)}
+                    onSelectCausalBit={setSelectedCausalNet}
+                  />
+                );
+              })}
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3 rounded-[12px] border border-border-subtle bg-surface px-6 py-5 text-center">
           <p className="text-sm font-medium text-text-primary">
-            {viewMode === 'schematic'
-              ? `Schematic view${zoomPath[0] ? ` · ${zoomPath[0]}` : ''}`
-              : `CMOS X-Ray · ${zoomPath[0] ?? 'NOT'}`}
+            CMOS X-Ray · {zoomPath[0] ?? 'NOT'}
           </p>
           <p className="text-xs text-text-muted">
-            Detailed internal rendering ships in Layers 7 and 8.
+            Switch-level transistor stack view ships in Layer 8.
           </p>
-          <Button variant="default" onClick={() => setViewMode('system')}>
-            Back to System
+          <Button variant="default" onClick={() => setViewMode('schematic')}>
+            Back to Schematic
           </Button>
         </div>
       )}
