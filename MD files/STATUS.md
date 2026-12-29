@@ -1,6 +1,6 @@
 # L1: Status
 
-**Current layer**: 10
+**Current layer**: 11
 
 ## Status Values
 `not started` · `building` · `built (awaiting test)` · `testing` · `failed` · `passed` · `done (owner confirmed)`
@@ -23,7 +23,7 @@
 | 7 | Schematic view & multi-level zoom | done (owner confirmed) | `layer/7-schematic-zoom` | [#8](https://github.com/sri-thinesh/L1-Demo/pull/8) | | Merged `cc02124`; 5 sub-circuits; 7/7 E2E green |
 | 8 | CMOS Transistor X-Ray view | done (owner confirmed) | `layer/8-cmos-xray` | [#9](https://github.com/sri-thinesh/L1-Demo/pull/9) | | Merged `6a5dc85`; `NOT` default, 21/21 states, 9/9 E2E |
 | 9 | Full I/O devices, probes, causal cone & diff | done (owner confirmed) | `layer/9-devices-probes` | [#10](https://github.com/sri-thinesh/L1-Demo/pull/10) | | Merged `68d545b`; all 16 devices, 11/11 E2E green |
-| 10 | Timing strip (Canvas 2D) & walkthroughs | built (awaiting test) | `layer/10-timing-walkthroughs` | [#11](https://github.com/sri-thinesh/L1-Demo/pull/11) | | `WT-01`–`WT-06` MDX; 14/14 E2E green |
+| 10 | Timing strip (Canvas 2D) & walkthroughs | done (owner confirmed) | `layer/10-timing-walkthroughs` | [#11](https://github.com/sri-thinesh/L1-Demo/pull/11) | | Merged `bc7c0a7`; `WT-01`–`WT-06` MDX, 14/14 E2E green |
 | 11 | Minimal Home & Present mode | not started | | | | `?present=1`, `Esc` |
 | 12 | Polish, minimalism & hardening | not started | | | | DevTools perf + a11y |
 | 13 | Release | not started | | | | Vercel + `v1.0.0` |
