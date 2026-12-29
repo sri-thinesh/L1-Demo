@@ -25,7 +25,7 @@
 | 9 | Full I/O devices, probes, causal cone & diff | done (owner confirmed) | `layer/9-devices-probes` | [#10](https://github.com/sri-thinesh/L1-Demo/pull/10) | | Merged `68d545b`; all 16 devices, 11/11 E2E green |
 | 10 | Timing strip (Canvas 2D) & walkthroughs | done (owner confirmed) | `layer/10-timing-walkthroughs` | [#11](https://github.com/sri-thinesh/L1-Demo/pull/11) | | Merged `bc7c0a7`; `WT-01`–`WT-06` MDX, 14/14 E2E green |
 | 11 | Minimal Home & Present mode | done (owner confirmed) | `layer/11-home-present` | [#12](https://github.com/sri-thinesh/L1-Demo/pull/12) | | Merged `37f3f16`; Home `/` + `WT-01`–`WT-06`, `?present=1`, `Esc`, 17/17 E2E green |
-| 12 | Polish, minimalism & hardening | built (awaiting test) | `layer/12-polish-hardening` | | | `F12`–`F16` green (22/22 E2E); `4×` CPU `autoRun` p95 `16.8 ms` |
+| 12 | Polish, minimalism & hardening | built (awaiting test) | `layer/12-polish-hardening` | [#13](https://github.com/sri-thinesh/L1-Demo/pull/13) | | `F12`–`F16` green (22/22 E2E); `4×` CPU `autoRun` p95 `16.8 ms` |
 | 13 | Release | not started | | | | Vercel + `v1.0.0` |
 
 ## Documentation Set (12 Files in `MD files/`)
