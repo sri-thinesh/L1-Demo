@@ -11,7 +11,13 @@ export interface PulseOverlayProps {
   readonly tickIndex: number;
 }
 
-function samplePolyline(points: readonly LayoutPoint[], t: number): LayoutPoint | null {
+interface PreparedWire {
+  readonly points: readonly LayoutPoint[];
+  readonly lengths: readonly number[];
+  readonly total: number;
+}
+
+function prepareWire(points: readonly LayoutPoint[]): PreparedWire | null {
   if (points.length < 2) return null;
   let total = 0;
   const lengths: number[] = [];
@@ -23,13 +29,17 @@ function samplePolyline(points: readonly LayoutPoint[], t: number): LayoutPoint 
     total += len;
   }
   if (total === 0) return null;
-  const target = Math.max(0, Math.min(1, t)) * total;
+  return { points, lengths, total };
+}
+
+function samplePreparedWire(wire: PreparedWire, t: number): LayoutPoint | null {
+  const target = Math.max(0, Math.min(1, t)) * wire.total;
   let acc = 0;
-  for (let i = 0; i < lengths.length; i += 1) {
-    const segLen = lengths[i]!;
+  for (let i = 0; i < wire.lengths.length; i += 1) {
+    const segLen = wire.lengths[i]!;
     if (acc + segLen >= target) {
-      const a = points[i]!;
-      const b = points[i + 1]!;
+      const a = wire.points[i]!;
+      const b = wire.points[i + 1]!;
       const localT = segLen === 0 ? 0 : (target - acc) / segLen;
       return {
         x: a.x + (b.x - a.x) * localT,
@@ -38,7 +48,7 @@ function samplePolyline(points: readonly LayoutPoint[], t: number): LayoutPoint 
     }
     acc += segLen;
   }
-  return points[points.length - 1] ?? null;
+  return wire.points[wire.points.length - 1] ?? null;
 }
 
 /**
@@ -54,6 +64,20 @@ export function PulseOverlay({
   tickIndex,
 }: PulseOverlayProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const backingRef = React.useRef<{ w: number; h: number; dpr: number } | null>(null);
+  const [themeRevision, setThemeRevision] = React.useState(0);
+
+  React.useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const observer = new MutationObserver(() => {
+      setThemeRevision((r) => r + 1);
+    });
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -62,27 +86,38 @@ export function PulseOverlay({
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(viewBox.w * dpr);
-    canvas.height = Math.round(viewBox.h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const prev = backingRef.current;
+    if (!prev || prev.w !== viewBox.w || prev.h !== viewBox.h || prev.dpr !== dpr) {
+      canvas.width = Math.round(viewBox.w * dpr);
+      canvas.height = Math.round(viewBox.h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      backingRef.current = { w: viewBox.w, h: viewBox.h, dpr };
+    }
 
-    const reducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+    let reducedMotion = mq?.matches ?? false;
 
-    const activeWires = wires.filter((w) => activeNets.has(w.netId));
+    const preparedWires: PreparedWire[] = [];
+    for (const wire of wires) {
+      if (!activeNets.has(wire.netId)) continue;
+      const prepared = prepareWire(wire.points);
+      if (prepared) preparedWires.push(prepared);
+    }
+
     const pulseColor =
       getComputedStyle(document.documentElement).getPropertyValue('--sig-pulse').trim() ||
       '#00825f';
 
     const drawBeads = (phase: number) => {
       ctx.clearRect(0, 0, viewBox.w, viewBox.h);
-      if (reducedMotion || activeWires.length === 0) return;
+      if (reducedMotion || preparedWires.length === 0) return;
 
       ctx.fillStyle = pulseColor;
-
-      for (const wire of activeWires) {
-        const pt = samplePolyline(wire.points, phase);
+      for (const wire of preparedWires) {
+        const pt = samplePreparedWire(wire, phase);
         if (!pt) continue;
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, 4, 0, Math.PI * 2);
@@ -90,21 +125,21 @@ export function PulseOverlay({
       }
     };
 
-    if (!playing || reducedMotion || activeWires.length === 0) {
-      if (activeWires.length > 0 && !reducedMotion && tickIndex > 0) {
+    const drawStatic = () => {
+      if (preparedWires.length > 0 && !reducedMotion && tickIndex > 0) {
         drawBeads(0.65);
       } else {
         ctx.clearRect(0, 0, viewBox.w, viewBox.h);
       }
-      return;
-    }
+    };
 
     let rafId: number | null = null;
     let start = performance.now();
 
     const frame = (now: number) => {
-      if (document.hidden) {
+      if (document.hidden || reducedMotion) {
         rafId = null;
+        if (reducedMotion) ctx.clearRect(0, 0, viewBox.w, viewBox.h);
         return;
       }
       const elapsed = now - start;
@@ -113,23 +148,44 @@ export function PulseOverlay({
       rafId = window.requestAnimationFrame(frame);
     };
 
-    const onVisibility = () => {
-      if (document.hidden && rafId !== null) {
-        window.cancelAnimationFrame(rafId);
-        rafId = null;
-      } else if (!document.hidden && rafId === null) {
+    const startIfActive = () => {
+      if (!playing || reducedMotion || preparedWires.length === 0) {
+        if (rafId !== null) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        drawStatic();
+        return;
+      }
+      if (rafId === null && !document.hidden) {
         start = performance.now();
         rafId = window.requestAnimationFrame(frame);
       }
     };
 
-    rafId = window.requestAnimationFrame(frame);
+    const onVisibility = () => {
+      if (document.hidden && rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!document.hidden) {
+        startIfActive();
+      }
+    };
+
+    const onMotionChange = () => {
+      reducedMotion = mq?.matches ?? false;
+      startIfActive();
+    };
+
+    startIfActive();
     document.addEventListener('visibilitychange', onVisibility);
+    mq?.addEventListener('change', onMotionChange);
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibility);
+      mq?.removeEventListener('change', onMotionChange);
     };
-  }, [activeNets, playing, tickIndex, viewBox.h, viewBox.w, wires]);
+  }, [activeNets, playing, themeRevision, tickIndex, viewBox.h, viewBox.w, wires]);
 
   return (
     <canvas

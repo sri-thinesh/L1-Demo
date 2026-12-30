@@ -51,7 +51,7 @@ export function SlotSwapPopover({
                 onClose();
               }}
               className={cn(
-                'flex min-h-[36px] w-full items-center justify-between rounded-[8px] border px-2.5 text-left text-xs transition-colors duration-150 ease-out cursor-pointer',
+                'flex min-h-[44px] w-full items-center justify-between rounded-[8px] border px-2.5 text-left text-xs transition-colors duration-150 ease-out cursor-pointer',
                 active
                   ? 'border-accent bg-well font-medium text-text-primary'
                   : 'border-transparent bg-transparent text-text-primary hover:bg-well',
