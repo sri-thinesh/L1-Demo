@@ -1,6 +1,6 @@
 # L1: Status
 
-**Current layer**: 12
+**Current layer**: 13 (Release 1 `v1.0.0` shipped)
 
 ## Status Values
 `not started` · `building` · `built (awaiting test)` · `testing` · `failed` · `passed` · `done (owner confirmed)`
@@ -25,13 +25,15 @@
 | 9 | Full I/O devices, probes, causal cone & diff | done (owner confirmed) | `layer/9-devices-probes` | [#10](https://github.com/sri-thinesh/L1-Demo/pull/10) | | Merged `68d545b`; all 16 devices, 11/11 E2E green |
 | 10 | Timing strip (Canvas 2D) & walkthroughs | done (owner confirmed) | `layer/10-timing-walkthroughs` | [#11](https://github.com/sri-thinesh/L1-Demo/pull/11) | | Merged `bc7c0a7`; `WT-01`–`WT-06` MDX, 14/14 E2E green |
 | 11 | Minimal Home & Present mode | done (owner confirmed) | `layer/11-home-present` | [#12](https://github.com/sri-thinesh/L1-Demo/pull/12) | | Merged `37f3f16`; Home `/` + `WT-01`–`WT-06`, `?present=1`, `Esc`, 17/17 E2E green |
-| 12 | Polish, minimalism & hardening | built (awaiting test) | `layer/12-polish-hardening` | [#13](https://github.com/sri-thinesh/L1-Demo/pull/13) | | `F12`–`F16` green (22/22 E2E); `4×` CPU `autoRun` p95 `16.8 ms` |
-| 13 | Release | not started | | | | Vercel + `v1.0.0` |
+| 12 | Polish, minimalism & hardening | done (owner confirmed) | `layer/12-polish-hardening` | [#13](https://github.com/sri-thinesh/L1-Demo/pull/13) | | Merged `a80d3f6`; `F12`–`F16` green (22/22 E2E); PR #13 CI pass (`52482873816`); `4×` CPU `autoRun` p95 `16.8 ms` |
+| 13 | Release | done (owner confirmed) | `main` | | | Live: https://l1-demo-three.vercel.app · prod smoke E2E `PASS` · tag `v1.0.0` (`main` CI `52792552884` queued) |
 
 ## Documentation Set (12 Files in `MD files/`)
 `README.md`, `PRD.md`, `TECH_STACK.md`, `CIRCUITS.md`, `DEVICES.md`, `WALKTHROUGHS.md`, `ARCHITECTURE.md`, `DESIGN.md`, `LAYERS.md`, `TESTING.md`, `AGENTS.md`, `STATUS.md` — synced in Step `0.0` (`Breadboard → System`, website-only, QA audit patches applied).
 
+## Completed Gates
+- **Layer 6 review gate**: passed (`3edb93c`).
+- **Layer 13 release sign-off**: passed — Vercel production smoke E2E verified on https://l1-demo-three.vercel.app and tagged `v1.0.0`.
+
 ## Pending Owner Gates
 1. **Optional future releases**: Release 1 builds `alu-4bit-datapath` (website only). Decide after `v1.0.0` when to begin Release 1.5 (deep CMOS: 6T/24T/28T, sizing/RC, power, stick diagrams) and Release 2 (`cpu-4bit-harvard`).
-2. **Layer 6 review gate**: review live minimalism, pulse clarity, dual themes, and phone/desktop UX before Layer 7 begins.
-3. **Layer 13 release sign-off**: confirm production smoke E2E on Vercel before tagging `v1.0.0`.
